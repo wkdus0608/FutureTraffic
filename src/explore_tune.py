@@ -570,7 +570,7 @@ def load_checkpoint(seed_dir: Path, seed: int, identity: dict, make) -> tuple | 
 
 # ----------------------------------------------------------------------------- 학습
 def train(cell: str, seed: int, out: Path, work: Path, cfg: dict, *, executor=None, worker=episode_worker, overrides: dict | None = None, training: dict | None = None, situation_of=scenario_for) -> dict:
-    """칸 하나, 난수 하나. 끊겼다가 다시 부르면 체크포인트에서 이어 간다."""
+    """칸 하나, 난수 하나. 끊겼다가 다시 부르면 체크포인트에서 이어 간다. 칸 설정의 sample_as가 있으면 탐색 난수 이름을 그 칸 것으로 쓴다(다른 칸의 학습을 이어 갈 때)."""
     spec = cfg["cells"][cell]
     run = {**cfg["training"], **(training or {})}
     settings = {**spec["settings"], **(overrides or {})}
@@ -611,7 +611,7 @@ def train(cell: str, seed: int, out: Path, work: Path, cfg: dict, *, executor=No
                     s = situation_of(seed, idx)
                     if s["date"] not in cfg["dates"]["train"]:
                         raise ValueError("학습 날짜가 아닌 상황이 뽑혔습니다.")
-                    jobs.append({"situation": s, "work": str(Path(work) / cell / f"seed_{seed}" / f"e{idx}"), "net": raw, "network": hidden, "scale": scale, "algo": algo, "settings": settings, "base_decisions": state["decisions"], "rng_seed": ac.seed32("TUNE1_SAMPLE", cell, seed, idx), "max_seconds": float(run["episode_max_seconds"])})
+                    jobs.append({"situation": s, "work": str(Path(work) / cell / f"seed_{seed}" / f"e{idx}"), "net": raw, "network": hidden, "scale": scale, "algo": algo, "settings": settings, "base_decisions": state["decisions"], "rng_seed": ac.seed32("TUNE1_SAMPLE", spec.get("sample_as", cell), seed, idx), "max_seconds": float(run["episode_max_seconds"])})
                 results = list(pool.map(worker, jobs))
                 bad = [(job, r) for job, r in zip(jobs, results) if not r["ok"]]
                 if bad:
