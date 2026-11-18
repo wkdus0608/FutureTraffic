@@ -204,6 +204,7 @@ class Meter:
         self.state: dict[str, dict] = {}      # 차 → idx, tl, awt, cur(지금 속한 곳 기록), dd(출발 대기, 첫 곳에만)
         self.now_in: dict[str, list[tuple]] = {t: [] for t in lays}       # 곳 → [(다리, 이동, 거리, 멈춤, 자기 대기, 녹색들)]
         self.pending: dict[str, list[tuple]] = {t: [] for t in lays}      # 곳 → [(다리, 자기 대기, 녹색들)]
+        self.queue: dict[str, Counter] = {t: Counter() for t in lays}     # 곳 → 연결(진입, 진출)별 멈춘 차 + 진입 대기 차(선생님 줄)
         self.records: list[dict] = []
         self.t = None
         self.subscribed = 0
@@ -266,6 +267,7 @@ class Meter:
             st = self.state.pop(vid)
             self._close(vid, st, st["tl"], st["awt"], True)
         now_in = {x: [] for x in self.lays}
+        queue = {x: Counter() for x in self.lays}
         for vid, vals in res.items():
             st = self.state.get(vid)
             if st is None:
@@ -300,6 +302,8 @@ class Meter:
                 halted = float(vals[tc.VAR_SPEED]) < HALT_MPS
                 wait = max(0.0, awt - cur["awt0"]) + cur["dd"]
                 now_in[x].append((lay.zone[road][0], cur["move"], dist, halted, wait, cur["greens"]))
+                if halted:
+                    queue[x][pair] += 1
             st.pop("new", None)
             st["tl"], st["awt"] = tl, awt
         self.now_in = now_in
@@ -310,7 +314,9 @@ class Meter:
                 x, pair, road, dep = first
                 lay = self.lays[x]
                 pend[x].append((lay.zone[road][0], max(0.0, t - dep), lay.pairs[pair]["greens"]))
+                queue[x][pair] += 1
         self.pending = pend
+        self.queue = queue
 
     def _first_stop(self, vid: str):
         plan = self.plan.get(vid)
@@ -387,6 +393,46 @@ def yellow_state(gi: str, gj: str) -> str:
     return "".join("y" if a in "Gg" and b not in "Gg" else a for a, b in zip(gi, gj))
 
 
+# ----------------------------------------------------------------------------- 보행 계산(신호 실행과 선생님 계획이 함께 씀)
+def ped_late(lay: Layout, start: float, prev: int, phase: int, served) -> float:
+    """prev → phase로 바꿔 phase가 start에 켜진 뒤, 남은 횡단보도를 가장 빠른 순서로 열 때 가장 늦는 초(0 이하면 모두 제때)."""
+    cw = lay.crosswalks
+    n = len(cw)
+    deadline = [served[k] + cw[k][1] for k in range(n)]
+    late0 = max([start - deadline[k] for k in range(n) if phase in cw[k][0]], default=-math.inf)
+    rest = [k for k in range(n) if phase not in cw[k][0]]
+    if not rest:
+        return late0
+    best = math.inf
+    for order in itertools.permutations(rest):
+        for picks in itertools.product(*[sorted(cw[k][0]) for k in order]):
+            time_, late, opened, cur = start + lay.phase_min[phase], late0, set(), phase
+            for k, ph in zip(order, picks):
+                if k in opened:
+                    continue
+                t_open = time_ + lay.intergreen(cur, ph)
+                for k2 in rest:
+                    if k2 not in opened and ph in cw[k2][0]:
+                        late = max(late, t_open - deadline[k2])
+                        opened.add(k2)
+                time_, cur = t_open + lay.phase_min[ph], ph
+            best = min(best, late)
+    return best
+
+
+def ped_lateness(lay: Layout, cur: int, t: float, el: float, served) -> dict[int, float]:
+    """녹색 cur가 el초 켜져 있는 시각 t의 선택지마다 보행 지각 초(served = 횡단보도별 마지막 보행 녹색 시각, 지금 녹색 포함).
+    지금 유지는 다음 판단(5초 뒤)에 바꿀 수 있는 가장 좋은 경우로 본다. 최대 녹색에 닿았으면 유지는 없다."""
+    out = {}
+    if el < MAX_GREEN_S:
+        keep = [t + DECISION_S if cur in ph else s for (ph, _, _), s in zip(lay.crosswalks, served)]
+        out[cur] = min(ped_late(lay, t + DECISION_S + lay.intergreen(cur, j), cur, j, keep) for j in range(lay.n) if j != cur)
+    for j in range(lay.n):
+        if j != cur:
+            out[j] = ped_late(lay, t + lay.intergreen(cur, j), cur, j, served)
+    return out
+
+
 class Signal:
     """곳 하나의 '다음 신호 고르기'. tick(conn, t)를 1초마다 부른다. chooser(sig, t, allowed) → 녹색 번호(allowed 안)."""
 
@@ -406,43 +452,11 @@ class Signal:
         return list(self.served)
 
     def _late(self, start: float, prev: int, phase: int, served: list[float]) -> float:
-        """prev → phase로 바꿔 phase가 start에 켜진 뒤, 남은 횡단보도를 가장 빠른 순서로 열 때 가장 늦는 초(0 이하면 모두 제때)."""
-        cw, lay = self.lay.crosswalks, self.lay
-        n = len(cw)
-        deadline = [served[k] + cw[k][1] for k in range(n)]
-        late0 = max([start - deadline[k] for k in range(n) if phase in cw[k][0]], default=-math.inf)
-        rest = [k for k in range(n) if phase not in cw[k][0]]
-        if not rest:
-            return late0
-        best = math.inf
-        for order in itertools.permutations(rest):
-            for picks in itertools.product(*[sorted(cw[k][0]) for k in order]):
-                time_, late, opened, cur = start + lay.phase_min[phase], late0, set(), phase
-                for k, ph in zip(order, picks):
-                    if k in opened:
-                        continue
-                    t_open = time_ + lay.intergreen(cur, ph)
-                    for k2 in rest:
-                        if k2 not in opened and ph in cw[k2][0]:
-                            late = max(late, t_open - deadline[k2])
-                            opened.add(k2)
-                    time_, cur = t_open + lay.phase_min[ph], ph
-                best = min(best, late)
-        return best
+        return ped_late(self.lay, start, prev, phase, served)
 
     def lateness(self, t: int, el: int) -> dict[int, float]:
         """선택지마다 보행 지각 초. 지금 유지는 다음 판단(5초 뒤)에 바꿀 수 있는 가장 좋은 경우로 본다."""
-        lay = self.lay
-        out = {}
-        served = self.served_now(t)
-        if el < MAX_GREEN_S:
-            keep = [t + DECISION_S if self.cur in ph else s for (ph, _, _), s in zip(lay.crosswalks, served)]
-            out[self.cur] = min(self._late(t + DECISION_S + lay.intergreen(self.cur, j), self.cur, j, keep)
-                                for j in range(lay.n) if j != self.cur)
-        for j in range(lay.n):
-            if j != self.cur:
-                out[j] = self._late(t + lay.intergreen(self.cur, j), self.cur, j, served)
-        return out
+        return ped_lateness(self.lay, self.cur, t, el, self.served_now(t))
 
     def overdue(self) -> list[float]:
         """녹색마다, 지금 녹색이 신호를 주지 않으면서 자기 구간 누적 대기가 기준 이상인 차들의 대기 합(석천 규칙 4)."""

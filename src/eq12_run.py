@@ -168,7 +168,12 @@ def _cycle_with_obs(x):
     return choose
 
 
-CHOOSERS = {"fixc": None, "cycle": lambda x: ec.cycle_chooser(0), "cycle_obs": _cycle_with_obs}
+def _teacher(x):
+    import eq12_teacher as et
+    return et.Teacher()
+
+
+CHOOSERS = {"fixc": None, "cycle": lambda x: ec.cycle_chooser(0), "cycle_obs": _cycle_with_obs, "teacher": _teacher}
 
 
 def main() -> int:
