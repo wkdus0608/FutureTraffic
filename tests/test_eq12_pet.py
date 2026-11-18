@@ -41,6 +41,7 @@ class DriverRules(unittest.TestCase):
     def setUpClass(cls):
         cls.rules = json.loads(ep.RULES.read_text())["tls"]
         cls.cfg = ep.config()
+        cls.cfg_seok = ep.config(ep.CONFIG_SEOK)       # 석천 포함 12곳(337절)
 
     def drive(self, tls: str, seconds: int = 20000, seed: int = 42, start: int = 0):
         r = self.rules[tls]
@@ -53,8 +54,8 @@ class DriverRules(unittest.TestCase):
         return r, d, states
 
     def test_min_green_yellow_and_types(self):
-        """난수 2개 × 시작 녹색 2개를 합쳐 전환 12종이 모두 나온다(보행 대기가 빠듯한 곳은 시작 상태에 따라 한쪽 회전으로 굳음)."""
-        for tls in self.cfg["neighbors"]:
+        """난수 2개 × 시작 녹색 2개를 합쳐 전환 12종이 모두 나온다(보행 대기가 빠듯한 곳은 시작 상태에 따라 한쪽 회전으로 굳음). 석천 포함 12곳."""
+        for tls in self.cfg_seok["driven"]:
             types = Counter()
             for seed in self.cfg["seeds"]:
                 for start in (0, 2):
@@ -89,7 +90,7 @@ class DriverRules(unittest.TestCase):
             return types
 
     def test_pedestrian_max_wait(self):
-        for tls in self.cfg["neighbors"]:
+        for tls in self.cfg_seok["driven"]:
           for seed in self.cfg["seeds"]:
             r, d, states = self.drive(tls, seed=seed)
             for c in r["crosswalks"].values():
@@ -109,6 +110,12 @@ class Pieces(unittest.TestCase):
         cfg = {"blocked_s": 10.0}
         self.assertTrue(ep.is_blocked({"clearing_in_out": [100.0, 150.0]}, cfg))
         self.assertFalse(ep.is_blocked({"clearing_in_out": [100.0, 101.5]}, cfg))
+
+    def test_seok_config_same_as_neighbor_config_except_driven(self):
+        """석천 포함 설정은 제어하는 곳(석천 더함)과 실험 이름만 다르다(날짜·조각·난수·제어기 값 같음)."""
+        a, b = ep.config(), ep.config(ep.CONFIG_SEOK)
+        self.assertEqual(sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)), ["driven", "experiment"])
+        self.assertEqual(b["driven"], [ep.TARGET] + a["neighbors"])
 
     def test_jobs(self):
         cfg = ep.config()

@@ -1,5 +1,7 @@
 """EQ12 이웃 11곳 전환 전적색 정하기 — 석천사거리와 같은 방법(판에서 잰 통과 후 간격 PET, 진행 기록 333·334절).
 
+(337절) 설정 `config/eq12_pets_v1.json`(--config)이면 석천사거리도 같은 제어기로 돌려 12곳을 모두 같은 방법으로 잰다.
+
 석천(v6 pet1)은 전적색 없이 순서를 바꾸는 판을 돌려 전환 종류마다 가장 작은 PET을 재고, 전적색 = ceil(기준 − 가장 작은 PET)
 (기준 1초 = pet1, 1.5초 = pet1_5)으로 정했다(`focused_conflicts.py`, config/transition_rules.json). 이 파일은 같은 일을 12개 지도의
 이웃 11곳에 한다.
@@ -43,7 +45,8 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 
-CONFIG = PROJECT / "config/eq12_pet_v1.json"
+CONFIG = PROJECT / "config/eq12_pet_v1.json"                 # 이웃 11곳만 제어(334~336절)
+CONFIG_SEOK = PROJECT / "config/eq12_pets_v1.json"           # 석천 포함 12곳 제어(337절, 석천을 같은 방법으로 다시 잼)
 RULES = PROJECT / "results/explore/eq12_20261118/safety/rules.json"
 EXPERIMENT = "EQ12PET_V1"
 TARGET = "204820"
@@ -60,13 +63,15 @@ PED_MARGIN_S = 10          # 횡단보도가 닫힌 시간 + 황색 + 이 여유
 
 
 # ----------------------------------------------------------------------------- 설정
-def make_config() -> dict:
+def make_config(seok: bool = False) -> dict:
+    """seok=True: 석천사거리도 같은 cycle 제어기로 돌려(전적색 0초) 12곳 모두 같은 방법으로 잰다(337절)."""
     import network_windows as nw
     dates = ["20220811", "20220812", "20220813", "20220814", "20220819", "20220820", "20220822", "20220823", "20220906",
              "20220907", "20220909", "20220911", "20220926", "20220928", "20221030"]   # 석천 규칙과 같은 학습·검증 15일
     windows = nw.evaluation_windows(dates)
     rules = json.loads(RULES.read_text())
-    return {"experiment": EXPERIMENT, "dates": dates, "windows": [[d, int(h)] for d, h in windows], "modes": ["cycle"], "seeds": [42, 43], "cycle_jitter_s": CYCLE_JITTER_S, "cycle_in_order_p": CYCLE_IN_ORDER_P, "actuated_queue": ACTUATED_QUEUE, "blocked_s": BLOCKED_S, "yellow_s": YELLOW_S, "all_red_s": 0, "decision_s": DECISION_S, "max_green_s": MAX_GREEN_S,
+    neighbors = [t for t in rules["tls"] if t != TARGET]
+    return {"experiment": "EQ12PETS_V1" if seok else EXPERIMENT, "driven": ([TARGET] if seok else []) + neighbors, "dates": dates, "windows": [[d, int(h)] for d, h in windows], "modes": ["cycle"], "seeds": [42, 43], "cycle_jitter_s": CYCLE_JITTER_S, "cycle_in_order_p": CYCLE_IN_ORDER_P, "actuated_queue": ACTUATED_QUEUE, "blocked_s": BLOCKED_S, "yellow_s": YELLOW_S, "all_red_s": 0, "decision_s": DECISION_S, "max_green_s": MAX_GREEN_S,
             "ped_margin_s": PED_MARGIN_S, "pet_thresholds": list(PET_THRESHOLDS), "rules_sha256": _sha(RULES),
             "neighbors": [t for t in rules["tls"] if t != TARGET], "network": rules["network"]}
 
@@ -76,8 +81,10 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def config() -> dict:
-    cfg = json.loads(CONFIG.read_text())
+def config(path: Path | None = None) -> dict:
+    path = Path(path or CONFIG)
+    cfg = json.loads(path.read_text())
+    cfg.setdefault("driven", cfg["neighbors"])          # v1(이웃만)에는 'driven'이 없다
     if cfg["rules_sha256"] != _sha(RULES):
         raise SystemExit("rules.json이 설정을 만든 뒤 바뀌었습니다.")
     return cfg
@@ -450,7 +457,7 @@ def run_job(job: dict) -> dict:
             if state["drivers"] is None:
                 # 넘겨받는 시각: run_window가 정한 것을 알 수 없으므로 같은 규칙으로 다시 계산(석천 실제 신호의 첫 녹색 바뀜, 준비 30분 뒤)
                 state["handover"] = job["handover"]
-                state["drivers"] = {t2: Driver(t2, rules[t2], job["mode"], job["seed"], job["handover"], cfg) for t2 in cfg["neighbors"]}
+                state["drivers"] = {t2: Driver(t2, rules[t2], job["mode"], job["seed"], job["handover"], cfg) for t2 in cfg.get("driven", cfg["neighbors"])}
             for d in state["drivers"].values():
                 d.tick(conn, t)
             rec.tick(conn, t)
@@ -506,8 +513,8 @@ def jobs(cfg: dict, out: Path, work: Path) -> list[dict]:
     return rows
 
 
-def run(out: Path, work: Path, shard: int, shards: int, workers: int) -> int:
-    cfg = config()
+def run(out: Path, work: Path, shard: int, shards: int, workers: int, cfg_path: Path | None = None) -> int:
+    cfg = config(cfg_path)
     todo = [j for k, j in enumerate(jobs(cfg, out, work)) if k % shards == shard and not (out / "runs" / f"{j['name']}.json.gz").exists()]
     status = out / "status" / f"shard{shard}.json"
     status.parent.mkdir(parents=True, exist_ok=True)
@@ -533,8 +540,8 @@ def is_blocked(q: dict, cfg: dict) -> bool:
     return (q["clearing_in_out"][1] - q["clearing_in_out"][0]) >= float(cfg["blocked_s"])
 
 
-def summary(root: Path, out: Path) -> dict:
-    cfg = config()
+def summary(root: Path, out: Path, cfg_path: Path | None = None) -> dict:
+    cfg = config(cfg_path)
     files = sorted((root / "runs").glob("*.json.gz"))
     by = defaultdict(list)
     drivers = defaultdict(Counter)
@@ -575,10 +582,10 @@ def summary(root: Path, out: Path) -> dict:
                     row[f"all_red_pet_{th}"] = max(0, math.ceil(th - pets[0])) if pets else None
                 rows[f"{i}>{j}"] = row
         table[tls] = rows
-    rep = {"experiment": EXPERIMENT, "runs": runs, "expected_runs": len(cfg["windows"]) * len(cfg["modes"]) * len(cfg["seeds"]), "table": table, "drivers": {t: dict(c) for t, c in drivers.items()}}
+    rep = {"experiment": cfg["experiment"], "driven": cfg["driven"], "runs": runs, "expected_runs": len(cfg["windows"]) * len(cfg["modes"]) * len(cfg["seeds"]), "table": table, "drivers": {t: dict(c) for t, c in drivers.items()}}
     out.mkdir(parents=True, exist_ok=True)
     (out / "pet_summary.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
-    lines = [f"# EQ12 이웃 전환 PET(판 {runs}/{rep['expected_runs']})", "", f"막힘(끝나는 녹색 차가 구역 안 {cfg['blocked_s']}초 이상)은 따로 세고 전적색 계산에서 뺀다.", ""]
+    lines = [f"# {cfg['experiment']} 전환 PET(판 {runs}/{rep['expected_runs']}, 제어한 곳 {len(cfg['driven'])}곳)", "", f"막힘(끝나는 녹색 차가 구역 안 {cfg['blocked_s']}초 이상)은 따로 세고 전적색 계산에서 뺀다.", ""]
     for tls, rows in table.items():
         lines += [f"## {tls}", "", "| 전환 | 실제 순서 | 전환 수 | 겹침 | 막힘(PET<1) | 가장 작은 PET | 1% | PET<0 | PET<1 | 전적색 1초 | 전적색 1.5초 |", "|---|:---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         f = lambda x: "—" if x is None else f"{x:.1f}"  # noqa: E731
@@ -591,8 +598,8 @@ def summary(root: Path, out: Path) -> dict:
 
 
 # ----------------------------------------------------------------------------- 맥 점검
-def check(out: Path, work: Path, window: tuple[str, int], until: int | None, modes: list[str] | None = None) -> dict:
-    cfg = config()
+def check(out: Path, work: Path, window: tuple[str, int], until: int | None, modes: list[str] | None = None, cfg_path: Path | None = None) -> dict:
+    cfg = config(cfg_path)
     d, h = window
     ho = handover_of(d, h)
     res = {}
@@ -617,8 +624,10 @@ def check(out: Path, work: Path, window: tuple[str, int], until: int | None, mod
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("make-config")
+    mc = sub.add_parser("make-config")
+    mc.add_argument("--seok", action="store_true", help="석천 포함 12곳 제어 설정(config/eq12_pets_v1.json)")
     c = sub.add_parser("check")
+    c.add_argument("--config", type=Path, default=None)
     c.add_argument("--out", required=True)
     c.add_argument("--work", required=True)
     c.add_argument("--date", default="20220811")
@@ -626,21 +635,24 @@ def main() -> int:
     c.add_argument("--until", type=int, default=None)
     c.add_argument("--modes", nargs="*", default=None)
     r = sub.add_parser("run")
+    r.add_argument("--config", type=Path, default=None)
     r.add_argument("--out", required=True)
     r.add_argument("--work", required=True)
     r.add_argument("--shard", type=int, default=0)
     r.add_argument("--shards", type=int, default=1)
     r.add_argument("--workers", type=int, default=4)
     s = sub.add_parser("summary")
+    s.add_argument("--config", type=Path, default=None)
     s.add_argument("--root", required=True)
     s.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.cmd == "make-config":
-        CONFIG.write_text(json.dumps(make_config(), ensure_ascii=False, indent=1) + "\n")
-        print(CONFIG)
+        path = CONFIG_SEOK if a.seok else CONFIG
+        path.write_text(json.dumps(make_config(a.seok), ensure_ascii=False, indent=1) + "\n")
+        print(path)
         return 0
     if a.cmd == "check":
-        rep = check(Path(a.out), Path(a.work), (a.date, a.hour), a.until, a.modes)
+        rep = check(Path(a.out), Path(a.work), (a.date, a.hour), a.until, a.modes, a.config)
         print(json.dumps({k: v for k, v in rep.items() if k != "modes"}, ensure_ascii=False))
         for m, x in rep["modes"].items():
             print(m, x["seconds"], "초 | 도로망", x["network"], "| 충돌", x["collisions"])
@@ -650,8 +662,8 @@ def main() -> int:
                 print(f"   {t}: 전환 {sum(x['transition_types'][t].values())} 종류 {len(x['transition_types'][t])} | PET 최소 {x['pet_min'][t]} (n={x['pet_n'][t]}, 막힘 {x['blocked'][t]}) | 녹색 중앙 {dr.get('green_s')} 이유 {why}")
         return 0 if rep["ok"] else 1
     if a.cmd == "run":
-        return run(Path(a.out), Path(a.work), a.shard, a.shards, a.workers)
-    rep = summary(Path(a.root), Path(a.out))
+        return run(Path(a.out), Path(a.work), a.shard, a.shards, a.workers, a.config)
+    rep = summary(Path(a.root), Path(a.out), a.config)
     print(f"판 {rep['runs']}/{rep['expected_runs']}")
     return 0
 
