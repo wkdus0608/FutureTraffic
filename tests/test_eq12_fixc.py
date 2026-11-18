@@ -1,4 +1,6 @@
 """EQ12FIXC: 판 목록(심판 230 + 대기 345, 겹침 46), 분위수 계산이 석천 165초를 정한 방법과 같은지, 곳별 요약."""
+import json
+import math
 import random
 import sys
 import unittest
@@ -50,6 +52,19 @@ class PlaceMetrics(unittest.TestCase):
         self.assertEqual(m["201292"]["not_inserted"], 1)
         self.assertEqual(m["201292"]["wait_hist"], {"5": 1, "380": 1})
         self.assertEqual(m["204820"]["vehicles"], 0)
+
+
+class VehicleWait(unittest.TestCase):
+    def test_config_from_measurement(self):
+        """12곳 모두 측정값(99% 값을 5초 단위로 올림), 석천 포함. 신호 실행이 그 값을 쓴다."""
+        cfg = json.loads(ec.VEHICLE_WAIT.read_text())
+        self.assertEqual(cfg["experiment"], ef.EXPERIMENT)
+        w = ec.vehicle_waits()
+        self.assertEqual(sorted(w), sorted(ec.TLS))
+        for x in ec.TLS:
+            q = cfg["quantiles_s"][x][str(ef.WAIT_QUANTILE)]
+            self.assertEqual(w[x], math.ceil(q / ef.WAIT_STEP_S) * ef.WAIT_STEP_S)
+            self.assertEqual(ec.Layout(x).vehicle_max_wait, w[x])
 
 
 if __name__ == "__main__":

@@ -211,6 +211,25 @@ def markdown(rep: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def write_vehicle_wait(summary_json: Path, out: Path = ec.VEHICLE_WAIT) -> dict:
+    """요약(529판 모두 끝, 저장 FIXC와 같음)에서 12곳 차량 최대 누적 대기 설정을 쓴다. 12곳 모두 측정값(석천 포함)."""
+    raw = summary_json.read_bytes()
+    rep = json.loads(raw)
+    assert rep["experiment"] == EXPERIMENT and rep["runs"] == rep["expected_runs"] and not rep["missing"], "판이 다 끝나지 않음"
+    chk = rep.get("saved_fixc_check") or {}
+    assert chk.get("different") == 0 and chk.get("absent") == 0 and chk.get("same") == len(config()["judge"]["windows"]) * len(config()["judge"]["seeds"]), chk
+    places = rep["wait"]["places"]
+    assert sorted(places) == sorted(ec.TLS), sorted(places)
+    cfg = {"experiment": EXPERIMENT, "source": "eq12_fixc/summary/fixc_summary.json", "source_sha256": hashlib.sha256(raw).hexdigest(),
+           "rule": f"자기 구간 누적 대기 {WAIT_QUANTILE:.0%} 값을 {WAIT_STEP_S}초 단위로 올림(15일 × 23시 × 난수 42, 345판, 보정 고정신호)",
+           "seokcheon_single_map_s": 165,
+           "max_cumulative_wait_s": {x: int(places[x]["max_cumulative_wait_s"]) for x in ec.TLS},
+           "quantiles_s": {x: places[x]["quantiles_s"] for x in ec.TLS},
+           "vehicles": {x: places[x]["vehicles"] for x in ec.TLS}}
+    out.write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + "\n")
+    return cfg
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -225,6 +244,8 @@ def main() -> int:
     s.add_argument("--root", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--joint2", type=Path)
+    v = sub.add_parser("vehicle-wait")
+    v.add_argument("--summary", type=Path, required=True)
     a = ap.parse_args()
     if a.cmd == "make-config":
         c = make_config()
@@ -232,6 +253,9 @@ def main() -> int:
         return 0
     if a.cmd == "run":
         return run(a.out, a.work, a.shard, a.shards, a.workers)
+    if a.cmd == "vehicle-wait":
+        print(json.dumps(write_vehicle_wait(a.summary)["max_cumulative_wait_s"], ensure_ascii=False))
+        return 0
     rep = summary(a.root, a.out, a.joint2)
     print(markdown(rep))
     return 0
