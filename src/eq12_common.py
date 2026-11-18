@@ -38,7 +38,8 @@ sys.path.insert(0, str(PROJECT / "src"))
 
 RULES = PROJECT / "results/explore/eq12_20261118/safety/rules.json"
 ALL_RED = PROJECT / "results/explore/eq12_20261118/pet/all_red.json"
-VEHICLE_WAIT = PROJECT / "config/eq12_vehicle_wait_v1.json"   # 3-2 측정 뒤 만든다(없으면 차량 규칙 꺼짐)
+MIN_GREEN = PROJECT / "config/eq12_min_green_v1.json"      # 최소 녹색 = min(규칙 값, 실제 운영 1% 값), src/eq12_min_green.py
+VEHICLE_WAIT = PROJECT / "config/eq12_vehicle_wait_v1.json"   # 3-2 측정값(341절, src/eq12_fixc.py vehicle-wait)
 TARGET = "204820"
 TLS = ["201292", "201293", "201300", "201301", "201305", "201306", "201329", "201330", "204820", "204822", "204920",
        "cluster_204796_205202"]
@@ -72,10 +73,18 @@ def all_red_all() -> dict:
 
 
 @functools.lru_cache(maxsize=1)
+def min_greens() -> dict:
+    """곳 → 최소 녹색 4개(초). 규칙 값이 실제 운영보다 길면 실제 운영 1% 값으로 줄인 값(사전 등록 6절 2번). rules.json과 짝이 맞아야 한다."""
+    import hashlib
+    m = json.loads(MIN_GREEN.read_text())
+    if m["rules_sha256"] != hashlib.sha256(RULES.read_bytes()).hexdigest():
+        raise ValueError("eq12_min_green_v1.json이 지금 rules.json으로 만든 것이 아닙니다")
+    return {x: [int(v) for v in r["phase_min_s"]] for x, r in m["tls"].items()}
+
+
+@functools.lru_cache(maxsize=1)
 def vehicle_waits() -> dict:
-    """곳 → 차량 최대 누적 대기(초). 3-2 측정 전에는 빈 사전(규칙 꺼짐)."""
-    if not VEHICLE_WAIT.exists():
-        return {}
+    """곳 → 차량 최대 누적 대기(초), 12곳 모두 EQ12FIXC 측정값(341절). 파일이 없으면 멈춘다(규칙이 몰래 꺼지지 않게)."""
     return {k: float(v) for k, v in json.loads(VEHICLE_WAIT.read_text())["max_cumulative_wait_s"].items()}
 
 
@@ -112,7 +121,10 @@ class Layout:
         self.n = len(self.greens)
         if self.n != 4:
             raise ValueError(f"{tls}: 녹색이 4개가 아닙니다")
-        self.phase_min: list[int] = [int(x) for x in r["phase_min_s"]]
+        self.phase_min_rule: list[int] = [int(x) for x in r["phase_min_s"]]     # 규칙 정의 값(석천 = 잠근 값)
+        self.phase_min: list[int] = min_greens()[tls]                           # 실제로 쓰는 값(실제 운영보다 길면 줄임)
+        if any(a > b for a, b in zip(self.phase_min, self.phase_min_rule)):
+            raise ValueError(f"{tls}: 최소 녹색이 규칙 값보다 깁니다")
         self.legs: list[str] = sorted(r["legs"])
         if len(self.legs) != 4 or any(len(r["legs"][g]["in"]) != 1 for g in self.legs):
             raise ValueError(f"{tls}: 다리 4개·진입 도로 1개씩이 아닙니다")

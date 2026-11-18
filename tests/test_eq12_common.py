@@ -1,5 +1,6 @@
 """EQ12 공통 부품: 12곳이 같은 정의(감지 구간·운영 규칙·신호 실행·입력 68칸)를 쓰는지, 규칙을 지키는지 확인."""
 import json
+import math
 import random
 import sys
 import unittest
@@ -50,10 +51,21 @@ class LayoutDefinitions(unittest.TestCase):
             self.assertEqual(ec.layout(t).all_red, {(int(k[0]), int(k[2])): v["pet1"] for k, v in src.items()})
 
     def test_seokcheon_min_green_locked(self):
+        """석천 규칙 정의 값은 v6 잠근 값과 같다(쓰는 값은 아래 12곳 같은 줄이기를 거친다)."""
         import focused_rl as frl
         import focused_scenario as fs
-        self.assertEqual(ec.layout(ec.TARGET).phase_min, frl.phase_rules(fs.signal_greens())[0])
+        self.assertEqual(ec.layout(ec.TARGET).phase_min_rule, frl.phase_rules(fs.signal_greens())[0])
         self.assertEqual(ec.layout(ec.TARGET).greens, fs.signal_greens())
+
+    def test_min_green_reduced_to_real(self):
+        """쓰는 최소 녹색 = min(규칙 값, 실제 운영 1% 값 내림), 12곳 같은 정의(사전 등록 6절 2번)."""
+        m = json.loads(ec.MIN_GREEN.read_text())
+        self.assertEqual(sorted(m["tls"]), sorted(ec.TLS))
+        for t in ec.TLS:
+            lay = ec.layout(t)
+            for k, ph in enumerate(m["tls"][t]["phases"]):
+                self.assertEqual(ph["rule_s"], lay.phase_min_rule[k])
+                self.assertEqual(lay.phase_min[k], min(lay.phase_min_rule[k], math.floor(ph["real_p01_s"])), f"{t} g{k}")
 
     def test_zone_same_as_neth0(self):
         """감지 구간은 이웃 실험(explore_neth0_core.tls_layout)과 같은 셈(12곳 모두)."""
