@@ -1,0 +1,317 @@
+{
+ "experiment": "EQ12FINAL_V1",
+ "prereg": "results/explore/eq12_20261118/사전등록.md(v1, 7절 '7단계 세부')",
+ "policies": {
+  "m1": "방법 1 최종: IM 난수 42 + 라운드 학생 R05(350절)",
+  "m2": "방법 2 최종: 공유 PPO p2s43e1500(352절)"
+ },
+ "m1": {
+  "base_models_sha256": {
+   "201292": "3c4a313527d8e9b1668d57456b0019116367cfd991757a969a400cfbcde73bc5",
+   "201293": "27f43cf15278cb2eb9fc284d01a9f9d7922373e83d1313329469ac8eeeef8b1f",
+   "201300": "ce36c7e8720943969ead913abc5b01ca0b9d69c88c0e067827094be3fa5509f5",
+   "201301": "ff324cf3bd499e3bc6514537654470bb0405af4cebc432266e84dbea32631c49",
+   "201305": "6e2787fe8c6ce760289eb919933fc4756c7c7390fc4dec4d448216f997ebe9bd",
+   "201306": "9308ebb5dba41931eca02d7a46f95013996bcc563d877bfc4c23a529d70a6ae1",
+   "201329": "74c7f10356a71a924b0c2fc729bf1bddc736e8389a6f44836ef5f0174c0afe2c",
+   "201330": "ff41eb3d14027177edc8162ab1dc82f28c5dbd460a788708996dc2a810915977",
+   "204820": "2af4add298906b9495bb89041f8f78fdc834e942af3ad11be3493638fa7ae055",
+   "204822": "7e939d925fbf69b2dbcefe034a277898d73bf434e97c6954fc4dc0a25be42a0c",
+   "204920": "82ccd47d18cb9d7777c4a9d2451d444140bebaaa93803eeb2d78c4c688ac5e55",
+   "cluster_204796_205202": "62813950951c7afca117a2b301b034a8e78173c3d25e075c68a718b6eca57dc5"
+  },
+  "round_threshold": "R05",
+  "round_models_sha256": {
+   "201292_s42.npz": "a9982ce012456c9cdde485e81fe613d6d2c8da07902835383ca8ac3759f726e1",
+   "201292_s43.npz": "4a032bc17a3d62e47f6d3a3d507dec93c65e3cd4892286f7d16b9b4754d40b5f",
+   "201292_s44.npz": "c5f0569aea20986fa2cc0008901c8ed70757f69ac20e2d73171373210484b567",
+   "201293_s42.npz": "fb09d00b5acd8c5a0a4244febcf91b288eb4434954b3a878192cfaa7549aedff",
+   "201293_s43.npz": "41b3e6db6caf49714460fe8d1685f61d7bbcb38ad948d8c1818612c0b724680c",
+   "201293_s44.npz": "5c9eee82db422adf912c1593665d79c5f33facb8ea908c8a7a07a84e17025f71",
+   "201300_s42.npz": "04cecdbb592593965b1b009906ece03f416a9fa0c6131a5ae7a21e381e9e650d",
+   "201300_s43.npz": "c490d43b143229687473cbae9c599692de037e14bdb60aa406dd0e7d45833766",
+   "201300_s44.npz": "852278cdd83f9f8ca0754a560e0d06a2208094eaeec4ee4602296d0578916f4d",
+   "201301_s42.npz": "6b88b8016a7d469153d2ff00b504653feeb98b754f075cc41809c3180a9bd991",
+   "201301_s43.npz": "d82a88f0b10546544f047c3e5fd9d53e2bff0fb1a204cdcf8f23bd829d5a8a51",
+   "201301_s44.npz": "87e01b552246959b2652e47b09d5df5fc205e0fada31407f31965cab08cef2a9",
+   "201305_s42.npz": "9c4b9007f881aa9b837ad90bdf66a8f93d57d75d634387fba9390ca2fd178b3b",
+   "201305_s43.npz": "6d707e4db00841d4b3a0ca76a2d34a09abccfbfb7f74d95324dbcc8e8765fe50",
+   "201305_s44.npz": "b0dcce7af65430517f50d29f698fdf77244eb0a8bfe95b1b78c6e6f0e9421207",
+   "201306_s42.npz": "6309594e4e8a219f98261f6076d49fce0f1a5da2f1bade4521c007d1466219ea",
+   "201306_s43.npz": "bafa999b106bbe1cdd61f5f95cd882d08ab95a259bacd1e19b5e5bd713043e55",
+   "201306_s44.npz": "2336a2de76c9891ac324bdfb7814d0f3b78fbdd4f44147702d39d41b8bcae8d4",
+   "201329_s42.npz": "79a00c1c37b3c028841aad7db93a644b55f2f098f0bae7ef981e953581923e5f",
+   "201329_s43.npz": "fcc3a2dd1b95a89f181d77cabd0b891800318fa130fe5ce847d06a166586228e",
+   "201329_s44.npz": "c20c02697bc1aef796bb39fb280a10dc0b0c0d981d15ad10c44ea67b63abd6b0",
+   "201330_s42.npz": "abf7ae0c8b4a754551631ef4cf82457f74d1f7146cf7d80410fa5f2710d51e33",
+   "201330_s43.npz": "8200522ca2685a3e3ac9a86b7e26d6d6813eaad77eac916eed23103285302d42",
+   "201330_s44.npz": "7864cc003de7910bef3ee1454d07e580013b0d2204be4ec71645a7797976c27e",
+   "204820_s42.npz": "fe73e22fe977f5deb657e28c2de6f03ec895c50f6a97853d616a82418989f4d7",
+   "204820_s43.npz": "f565fd0548fb02f67b16d2fb7ee3737700cdecd3e3bf10989cba2002becdcb90",
+   "204820_s44.npz": "4e294b06aaacfdf8995981e8781373d42fd7c8cd98dee5977fde5b79669bcc91",
+   "204822_s42.npz": "808c33bfa9c0d59893edf7e3b2bae01cfcba8ee685f5c10bcc2edc869a1d2a00",
+   "204822_s43.npz": "97424a85cff6c97b721bb7d53cb15a60cc48f0a96edd3de920668ff6fd4a1f19",
+   "204822_s44.npz": "0b69c140de09ce11b1876cb8c7d103caa027b98a65d105c9d6dc8cef8000a060",
+   "204920_s42.npz": "f0edb06a21849b8a4877beaf7825e7b70c044bde15a6e500908514fb003fe3ba",
+   "204920_s43.npz": "028421fee62c8469799d9aa4879088d403419dd12bc7068a731b4fbd40f1519e",
+   "204920_s44.npz": "f708d334dd95c66629de7e55f8a9660917e0ffbb666c4c9dd3df84875b9dd5db",
+   "cluster_204796_205202_s42.npz": "a8fe15c66c20f0f164259927315f7f5d9499a10f7a09459e72e8086e2a7176b9",
+   "cluster_204796_205202_s43.npz": "6b464da3ad702643ec448955bedbef27b77f93103cdf7c09a93a2688ab89c55b",
+   "cluster_204796_205202_s44.npz": "39ca951175a3753b4359e9a26fc69902574928299dfb470a5ed1ab413bfb50d6",
+   "tau.json": "c9656d12d2e756fc045c0cea9997443611623f16357849b0c363077687454979"
+  },
+  "tau_sha256": "c9656d12d2e756fc045c0cea9997443611623f16357849b0c363077687454979",
+  "r1_decision": {
+   "best": "R05",
+   "gain_s": 1.6404023523442532,
+   "t95": [
+    0.2944569954056273,
+    2.986347709282879
+   ],
+   "adopted": true,
+   "method1_final": "R05"
+  }
+ },
+ "m2": {
+  "candidate": "p2s43e1500",
+  "model_sha256": "514d1dfc39288a2fe84aab28dba519dc6a84b6d868ae0af0a9c4bb40e47cb857",
+  "p2_decision": {
+   "best": "p2s43e1500",
+   "network_s": 68.5263901536063,
+   "method2_final": "p2s43e1500",
+   "complete_candidates": 9,
+   "all_candidates": 9
+  }
+ },
+ "judge": {
+  "source": "config/eq12_fixc_v1.json judge(EQ12FIXC·EQ12TEACH 심판과 같은 판)",
+  "windows": [
+   [
+    "20220928",
+    1
+   ],
+   [
+    "20220928",
+    2
+   ],
+   [
+    "20220928",
+    3
+   ],
+   [
+    "20220928",
+    4
+   ],
+   [
+    "20220928",
+    5
+   ],
+   [
+    "20220928",
+    6
+   ],
+   [
+    "20220928",
+    7
+   ],
+   [
+    "20220928",
+    8
+   ],
+   [
+    "20220928",
+    9
+   ],
+   [
+    "20220928",
+    10
+   ],
+   [
+    "20220928",
+    11
+   ],
+   [
+    "20220928",
+    12
+   ],
+   [
+    "20220928",
+    13
+   ],
+   [
+    "20220928",
+    14
+   ],
+   [
+    "20220928",
+    15
+   ],
+   [
+    "20220928",
+    16
+   ],
+   [
+    "20220928",
+    17
+   ],
+   [
+    "20220928",
+    18
+   ],
+   [
+    "20220928",
+    19
+   ],
+   [
+    "20220928",
+    20
+   ],
+   [
+    "20220928",
+    21
+   ],
+   [
+    "20220928",
+    22
+   ],
+   [
+    "20220928",
+    23
+   ],
+   [
+    "20220813",
+    1
+   ],
+   [
+    "20220813",
+    2
+   ],
+   [
+    "20220813",
+    3
+   ],
+   [
+    "20220813",
+    4
+   ],
+   [
+    "20220813",
+    5
+   ],
+   [
+    "20220813",
+    6
+   ],
+   [
+    "20220813",
+    7
+   ],
+   [
+    "20220813",
+    8
+   ],
+   [
+    "20220813",
+    9
+   ],
+   [
+    "20220813",
+    10
+   ],
+   [
+    "20220813",
+    11
+   ],
+   [
+    "20220813",
+    12
+   ],
+   [
+    "20220813",
+    13
+   ],
+   [
+    "20220813",
+    14
+   ],
+   [
+    "20220813",
+    15
+   ],
+   [
+    "20220813",
+    16
+   ],
+   [
+    "20220813",
+    17
+   ],
+   [
+    "20220813",
+    18
+   ],
+   [
+    "20220813",
+    19
+   ],
+   [
+    "20220813",
+    20
+   ],
+   [
+    "20220813",
+    21
+   ],
+   [
+    "20220813",
+    22
+   ],
+   [
+    "20220813",
+    23
+   ]
+  ],
+  "seeds": [
+   42,
+   43,
+   44,
+   45,
+   46
+  ]
+ },
+ "check": {
+  "window": [
+   "20220823",
+   3
+  ],
+  "seed": 42
+ },
+ "blocked_s": 10.0,
+ "jam_window": [
+  "20220928",
+  8
+ ],
+ "inputs_sha256": {
+  "rules": "00d07fe74e22df89b284147f888ecf618f504a2259765e49888f2ed1d22e98c3",
+  "all_red": "558651cf1644584bfc9f6bd418b846baa821bd78fac0f44bd11a92d36bb59230",
+  "min_green": "c0547b5cb4d62ef9bd71edfb7b8cf8cdbfbdac25d2f1c0c0f9ef43ec6e91d4ee",
+  "vehicle_wait": "a2287e28902488b8683072b7454fe8d8230494c9b245f59a46096ec8ab1eef13"
+ },
+ "code_sha256": {
+  "src/eq12_common.py": "b74f31a31547331c01c3be1a715152c3e317742926604c727f48145187ac30b8",
+  "src/eq12_run.py": "30396dd280aa1a917c908d53de69b00af5f082a596c66fedd02c6231df977c4f",
+  "src/eq12_round.py": "55e4496de6ac3b1195ca595af3e7ead5499704fb042901eaa8c10231e24509a4",
+  "src/eq12_imit.py": "057d6407ef7aa064d924e56d6a27a31c54386b58e0f005fba6ce40a7f9cd4a6a",
+  "src/eq12_ppo.py": "34831b76e11bfa96a0bc311c22789ded986713e57f619e66a34a86d2aa88af5e",
+  "src/eq12_pet.py": "982ea48a4798c247ba9939aad536cde154b8dce99dba1d4345248b40bf864216",
+  "src/focused_conflicts.py": "e735d4543784319971471b7d3eba4cae8be52865179615562db0364872a8461a",
+  "src/focused_intergreen.py": "c3224502c2e74401626a99db44f28c96b18ff8efd324db4e3d109d9456c8cc8b",
+  "src/explore_joint2.py": "f18753d1f0a3cbea4691c93e3047fccf83d97191d423a03cf76e768135f7136d",
+  "src/network_eval.py": "e1116e3e9e2d5aab207a907dbd27598f790a811a618ca34f60f03f0504a7c2dd",
+  "src/focused_sumo.py": "2df2ed882ed1585520e372b2316cd96317ff37cfcc8a3cbe7b39117ad5481a31"
+ },
+ "r1_config_sha256": "40b682abeb329386425ca147307fc1c6079fc9aab0153995dbbbc21f55e6c66b",
+ "p2_config_sha256": "00b4c5911b4ad26bebb61e2b916ff47524b575e9030d02ac4aa5ee393ed45dab",
+ "fixc_config_sha256": "a3f2dc2326945d360fae1aafbc6ad0cf573341bafb85757d6aa1866d9e4e78be",
+ "teach_config_sha256": "adf825783b115d77dd9b17711664779bdfee57be4928db01758fb5e51a994563"
+}
