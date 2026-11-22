@@ -1,5 +1,5 @@
-"""EQ12N13(추가 탐색, 새 교차로 붙이기) Colab 덧묶음(FutureTraffic_EQ12N13_patch.zip)과 노트북 4개를 만든다.
-조각 k = 고정(F13) 판의 k번째 몫 + EQ12UN 신경망 k(unA42·unA43·unB42·unB43)의 H·C 판. 신경망 1,500판 저장이 Drive에 생길 때까지 기다린다. 조각 0이 요약.
+"""EQ12N13 V2(추가 탐색, 새 교차로 3곳 붙이기) Colab 덧묶음(FutureTraffic_EQ12N13_patch.zip)과 노트북 4개를 만든다.
+조각 k = 고정 판의 k번째 몫 + EQ12UN 신경망 k(unA42·unA43·unB42·unB43)의 H·C 판. 신경망 1,500판 저장이 Drive에 생길 때까지 기다린다. 조각 0이 요약.
 노트북은 'EQ12FINAL 묶음(Drive 서버 확인 끝) + 바뀐 파일만 든 덧묶음'을 쓴다(356절과 같은 방식). 얹은 뒤 모든 파일을 전체 목록의 SHA-256과 대조한다.
   .venv/bin/python src/eq12_n13_package.py
   .venv/bin/python src/eq12_n13_package.py --verify <zip>
@@ -29,25 +29,25 @@ BASE_EXPERIMENT = unp.BASE_EXPERIMENT
 SHARDS = 4
 MODELS = unp.MODELS
 NOTEBOOKS = {f"shard{s}": PROJECT / f"notebooks/EQ12N13_shard{s}.ipynb" for s in range(SHARDS)}
-EXPERIMENT = "EQ12N13_V1"
+EXPERIMENT = "EQ12N13_V2"
 PREREG = unp.PREREG
 EXTRA_FILES = unp.EXTRA_FILES
-NET13 = "results/explore/eq12_20261118/n13/net13.net.xml"
-REQUIRED_FILES = ("src/eq12_new13.py", "src/eq12_n13_package.py", "config/eq12_n13_v1.json", "tests/test_eq12_new13.py", NET13,
+NET13 = "results/explore/eq12_20261118/n13/net15.net.xml"
+REQUIRED_FILES = ("src/eq12_new13.py", "src/eq12_n13_package.py", "config/eq12_n13_v2.json", "tests/test_eq12_new13.py", NET13,
                   *unp.REQUIRED_FILES, *(p.relative_to(PROJECT).as_posix() for p in NOTEBOOKS.values()))
 PROTECTED_NAMES = {*unp.PROTECTED_NAMES, "FutureTraffic_EQ12UN.zip", "FutureTraffic_EQ12UN_patch.zip"}
 
-ZIP_CELL = (unp.ZIP_CELL.replace('"EQ12UN_V1"', '"EQ12N13_V1"').replace("EQ12UN 덧묶음", "EQ12N13 덧묶음").replace("EQ12UN 전체", "EQ12N13 전체")
+ZIP_CELL = (unp.ZIP_CELL.replace('"EQ12UN_V1"', '"EQ12N13_V2"').replace("EQ12UN 덧묶음", "EQ12N13 덧묶음").replace("EQ12UN 전체", "EQ12N13 전체")
             .replace("EQ12UN에서", "EQ12N13에서"))
-assert '"EQ12N13_V1"' in ZIP_CELL and "EQ12UN" not in ZIP_CELL
+assert '"EQ12N13_V2"' in ZIP_CELL and "EQ12UN" not in ZIP_CELL
 TESTS_CELL = unp.TESTS_CELL
 
-RUN_INTRO = """# EQ12N13 — 새 교차로 붙이기(추가 탐색), 조각 {shard} (네 조각을 런타임 하나씩)
+RUN_INTRO = """# EQ12N13 V2 — 새 교차로 3곳 붙이기(추가 탐색), 조각 {shard} (네 조각을 런타임 하나씩)
 
-지도에 신호가 없던 204817(201292와 석천사거리 사이)에 신호를 새로 달고, EQ12UN의 곳 구분 없는 신경망이 다시 배우지 않고 그 곳을 다루는지 봅니다.
-- F13: 13곳 모두 고정(12곳 = 보정 고정신호, 새 곳 = 시간대별 고정 계획)
-- H: 12곳은 신경망, 새 곳은 고정 계획 / C: 13곳 모두 신경망
-주 질문은 새 곳 구간 지연에서 C가 H보다 짧은가입니다. 검증 2일 46조각 × SUMO 난수 3.
+지도에 신호가 없던 세 곳(204817·203037·cluster_634204_634264)에 신호를 새로 달고, EQ12UN의 곳 구분 없는 신경망이 다시 배우지 않고 그 곳들을 다루는지 봅니다.
+- 고정: 15곳 모두 고정(12곳 = 보정 고정신호, 새 곳 = 시간대별 고정 계획)
+- H: 12곳은 신경망, 새 3곳은 고정 계획 / C: 15곳 모두 신경망
+주 질문은 새 곳마다 구간 지연에서 C가 H보다 짧은가입니다. 검증 2일 46조각 × SUMO 난수 3.
 
 **이 노트북(조각 {shard})이 하는 일:** {role}
 
@@ -60,15 +60,15 @@ RUN_INTRO = """# EQ12N13 — 새 교차로 붙이기(추가 탐색), 조각 {sha
 - 끊기면 그 노트북만 다시 **모두 실행**하세요. 끝난 판은 건너뛰고 이어 갑니다.
 - **요약 노트북은 따로 없습니다.** {last}
 """
-ROLE = "고정(F13) 판 약 35개를 먼저 돌린 뒤, 신경망 {model}의 H·C 판 276개를 돌립니다(어림 3~4시간, 신경망을 기다리는 시간 빼고)."
-LAST_0 = "이 조각(0)은 자기 일이 끝나면 다른 세 조각을 기다렸다가 요약까지 만듭니다. 맨 아래 칸에 표가 나오면 \"끝났어\"라고 알려 주세요. 결과: Drive `FutureTraffic/eq12_n13/summary/`."
+ROLE = "고정 판 약 35개를 먼저 돌린 뒤, 신경망 {model}의 H·C 판 276개를 돌립니다(어림 3~4시간, 신경망을 기다리는 시간 빼고)."
+LAST_0 = "이 조각(0)은 자기 일이 끝나면 다른 세 조각을 기다렸다가 요약까지 만듭니다. 맨 아래 칸에 표가 나오면 \"끝났어\"라고 알려 주세요. 결과: Drive `FutureTraffic/eq12_n13v2/summary/`(1곳짜리 옛 판 `eq12_n13`과 섞이지 않게 폴더를 나눔)."
 LAST_N = unp.LAST_N
 
 SETUP = (unp.SETUP.replace("FutureTraffic_EQ12UN_patch.zip", "FutureTraffic_EQ12N13_patch.zip").replace('Path("/content/FutureTraffic_EQ12UN")', 'Path("/content/FutureTraffic_EQ12N13")')
-         .replace('OUT = DRIVE / "eq12_un"', 'OUT = DRIVE / "eq12_n13"').replace("EQ12UN에서", "EQ12N13에서"))
-assert 'PATCH = DRIVE / "FutureTraffic_EQ12N13_patch.zip"' in SETUP and 'OUT = DRIVE / "eq12_n13"' in SETUP and "EQ12UN" not in SETUP
+         .replace('OUT = DRIVE / "eq12_un"', 'OUT = DRIVE / "eq12_n13v2"').replace("EQ12UN에서", "EQ12N13에서"))
+assert 'PATCH = DRIVE / "FutureTraffic_EQ12N13_patch.zip"' in SETUP and 'OUT = DRIVE / "eq12_n13v2"' in SETUP and "EQ12UN" not in SETUP
 
-RUN_CELL = '''# 점검 → 고정(F13) 판 → (신경망 저장을 기다림) → 신경망 H·C 판. 백그라운드로 돌아 셀을 멈춰도 계속 돕니다. 끊기면 처음부터 다시 모두 실행하세요.
+RUN_CELL = '''# 점검 → 고정 판 → (신경망 저장을 기다림) → 신경망 H·C 판. 백그라운드로 돌아 셀을 멈춰도 계속 돕니다. 끊기면 처음부터 다시 모두 실행하세요.
 MODELS_ROOT = DRIVE / "eq12_un" / "train"
 assert (DRIVE / "eq12_un").exists(), "Drive에 EQ12UN 결과 폴더(eq12_un)가 없습니다."
 LOGS = OUT / "logs" / f"shard{SHARD}"
@@ -125,7 +125,7 @@ def write_notebooks() -> dict[str, str]:
 
 
 def drive_folders() -> list[str]:
-    """여러 런타임이 동시에 쓰는 Drive 폴더(미리 만들어 둔다, 272절)."""
+    """여러 런타임이 동시에 쓰는 Drive 폴더(eq12_n13v2 아래, 미리 만들어 둔다, 272절). 옛 1곳 판(eq12_n13)과 나눈다(365절)."""
     return ["runs", "status", "summary", "check", *(f"logs/shard{s}" for s in range(SHARDS))]
 
 
@@ -159,7 +159,7 @@ def build_package(out: Path = OUT) -> dict:
                 "eq12_fixc_config_sha256": sha("config/eq12_fixc_v1.json"), "eq12_teach_config_sha256": sha("config/eq12_teach_v1.json"), "eq12_im_config_sha256": sha("config/eq12_im_v1.json"),
                 "eq12_r1_config_sha256": sha("config/eq12_r1_v1.json"), "eq12_p2_config_sha256": sha("config/eq12_p2_v1.json"), "eq12_final_config_sha256": sha("config/eq12_final_v1.json"),
                 "eq12_rk_config_sha256": sha("config/eq12_rk_v1.json"), "eq12_p2x_config_sha256": sha("config/eq12_p2x_v1.json"), "eq12_un_config_sha256": sha("config/eq12_un_v1.json"),
-                "eq12_n13_config_sha256": sha("config/eq12_n13_v1.json"), "net13_sha256": sha(NET13),
+                "eq12_n13_config_sha256": sha("config/eq12_n13_v2.json"), "net13_sha256": sha(NET13),
                 "min_green_sha256": sha("config/eq12_min_green_v1.json"), "vehicle_wait_sha256": sha("config/eq12_vehicle_wait_v1.json"),
                 "rules_sha256": sha("results/explore/eq12_20261118/safety/rules.json"),
                 "all_red_sha256": sha("results/explore/eq12_20261118/pet/all_red.json"), "environment_fingerprint": lock["environment"]["fingerprint"], "notebook_sha256": notebook_sha}
