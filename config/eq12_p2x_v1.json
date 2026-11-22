@@ -1,0 +1,47 @@
+{
+ "experiment": "EQ12P2X_V1",
+ "prereg": "results/explore/eq12_20261118/사전등록.md 12절(추가 탐색, 방법 2 이어 학습)",
+ "start": 1500,
+ "budget": 3000,
+ "marks": [
+  2000,
+  2500,
+  3000
+ ],
+ "adopt": {
+  "min_gain_s": 0.2
+ },
+ "base_candidate": "p2s43e1500",
+ "p2_decision": {
+  "best": "p2s43e1500",
+  "network_s": 68.5263901536063,
+  "method2_final": "p2s43e1500",
+  "complete_candidates": 9,
+  "all_candidates": 9
+ },
+ "p2_checkpoints": {
+  "42": {
+   "sha256": "150af06d8b8e6a0a57cd6cea3f836ced4a678b95e0808a00891445415965d0ac",
+   "episodes": 1500
+  },
+  "43": {
+   "sha256": "fc7e10fb65d19632b2fd09d4f25eaedf4d593bb79bd8bf78f2338b8048b6b5f3",
+   "episodes": 1500
+  },
+  "44": {
+   "sha256": "eb3fd02645ce4c342232bf4a020db8663c9a94f4c566ff411284fca422654d34",
+   "episodes": 1500
+  }
+ },
+ "p2_config_sha256": "00b4c5911b4ad26bebb61e2b916ff47524b575e9030d02ac4aa5ee393ed45dab",
+ "code_sha256": {
+  "src/eq12_ppo.py": "34831b76e11bfa96a0bc311c22789ded986713e57f619e66a34a86d2aa88af5e",
+  "src/eq12_common.py": "b74f31a31547331c01c3be1a715152c3e317742926604c727f48145187ac30b8",
+  "src/eq12_run.py": "30396dd280aa1a917c908d53de69b00af5f082a596c66fedd02c6231df977c4f",
+  "src/eq12_round.py": "55e4496de6ac3b1195ca595af3e7ead5499704fb042901eaa8c10231e24509a4",
+  "src/eq12_imit.py": "057d6407ef7aa064d924e56d6a27a31c54386b58e0f005fba6ce40a7f9cd4a6a",
+  "src/explore_joint2.py": "f18753d1f0a3cbea4691c93e3047fccf83d97191d423a03cf76e768135f7136d",
+  "src/network_eval.py": "e1116e3e9e2d5aab207a907dbd27598f790a811a618ca34f60f03f0504a7c2dd",
+  "src/focused_sumo.py": "2df2ed882ed1585520e372b2316cd96317ff37cfcc8a3cbe7b39117ad5481a31"
+ }
+}
