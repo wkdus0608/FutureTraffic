@@ -368,9 +368,13 @@ def synthetic(date: str) -> tuple:
                         edges = (s_in, *rng.choice(cand)[2])
                     out.append((f"{PREFIX}{i}s{side}{k:05d}", round(t, 2), edges, D["type"]))
                     k += 1
+        seen: set[str] = set()                         # 한 차가 같은 곳을 두 번 지나면 첫 번째만(이름이 겹치면 SUMO가 멈춘다, 366절)
         for e_in in p["main_in"]:
             sides = sorted(b for b in g["side_out"] if (e_in, b) in have)
-            for vid, _, dep, prefix in info["passing"][tls][e_in]:
+            for vid, _, dep, prefix in sorted(info["passing"][tls][e_in], key=lambda q: q[1]):
+                if vid in seen:
+                    continue
+                seen.add(vid)
                 rng = random.Random(f"{D['salt']}|{date}|{tls}|turn|{vid}")
                 if rng.random() >= D["turn_share"]:
                     continue
@@ -653,6 +657,9 @@ def add_vehicles(route_file: Path, add: list, origin: int, near) -> set[str]:
         return set()
     root = ET.parse(route_file).getroot()
     vtypes, routes, vehicles = root.findall("vType"), root.findall("route"), root.findall("vehicle")
+    ids = [v.get("id") for v in vehicles] + [a[0] for a in add]
+    if len(set(ids)) != len(ids):                      # 이름이 겹치면 SUMO가 판 중간에 멈추므로 미리 멈춘다(366절)
+        raise ValueError(f"차 이름이 겹칩니다: {sorted(k for k, n in Counter(ids).items() if n > 1)[:5]}")
     new_routes, new_veh, local = [], [], set()
     for vid, dep, edges, vtype in add:
         rid = f"{PREFIX}r_{vid}"
