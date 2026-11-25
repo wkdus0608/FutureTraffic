@@ -45,14 +45,15 @@ class WordTest(unittest.TestCase):
         self.assertEqual(ft.overall({**ok, "204822": {"beats_fixc": False}}, {"t95": [0.0, 1.0]})["word"], "이 길이의 추가 학습으로는 부족")
 
 
-def fake_run(level: dict, net: float, rng: random.Random) -> dict:
+def fake_run(level: dict, net: float, rng: random.Random, signals: bool = True) -> dict:
     places = {}
     for x in ec.TLS:
         d = level.get(x, 30.0) + rng.uniform(-0.2, 0.2)
         places[x] = {"mean_delay_s": d, "total_delay_s": d * 1000, "vehicles": 1000}
     n = net + rng.uniform(-0.2, 0.2)
+    sig = {x: {"min_green_violations": 0, "rule_vehicle": 1, "rule_ped": 0} for x in ec.TLS} if signals else {}   # 고정신호 판은 빈 기록(실제 판과 같음)
     return {"places": places, "network": {"mean_delay_s": n, "total_delay_s": n * 20000, "vehicles": 20000}, "place_collisions": {x: 0 for x in ec.TLS},
-            "collisions_total": 0, "signals": {x: {"min_green_violations": 0, "rule_vehicle": 1, "rule_ped": 0} for x in ec.TLS}}
+            "collisions_total": 0, "signals": sig}
 
 
 class SummaryTest(unittest.TestCase):
@@ -74,7 +75,7 @@ class SummaryTest(unittest.TestCase):
             for d, h in cfg["judge"]["windows"]:
                 w = f"{d}_{int(h):02d}"
                 for s in cfg["judge"]["seeds"]:
-                    rd._write_run(fixc / "runs" / f"{w}_fixc_{s}.json.gz", fake_run(*plan["fixc"], rng))
+                    rd._write_run(fixc / "runs" / f"{w}_fixc_{s}.json.gz", fake_run(*plan["fixc"], rng, signals=False))
                     rd._write_run(final / "runs" / f"{w}_m2_{s}.json.gz", fake_run(*plan["m2"], rng))
                     for a in ("A", "B"):
                         for t in cfg["seeds"]:
@@ -93,6 +94,9 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(rep["reading"]["word"], "고정신호는 넘지만 본 것에는 못 미침")   # 도로망 F 73 대 A 72
         self.assertEqual(rep["marks"]["50"]["seeds"], [42])
         self.assertAlmostEqual(rep["marks"]["400"]["rows"]["network"]["fixc_s"], 90.0, delta=0.1)
+        safety = rep["marks"]["400"]["safety"]
+        self.assertIsNone(safety["fixc"]["rule_cut_holdout"]["201301"])
+        self.assertEqual(safety["F@400"]["rule_cut_holdout"]["201301"], 1.0)
 
 
 if __name__ == "__main__":

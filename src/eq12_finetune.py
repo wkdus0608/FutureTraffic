@@ -401,10 +401,16 @@ def summary(root: Path, un_root: Path, fixc_root: Path, final_root: Path, out: P
                                 "F_minus_A": rows[x]["F_minus_A"]["gain_s"], "F_minus_A_t95": rows[x]["F_minus_A"]["t95"], "vs_seen": vs_seen(rows[x]["F_minus_A"]),
                                 "F_minus_S": rows[x]["F_minus_S"]["gain_s"], "F_minus_S_t95": rows[x]["F_minus_S"]["t95"], "vs_scratch": vs_scratch(rows[x]["F_minus_S"]),
                                 "S_beats_fixc": bool(rows[x]["S"]["t95"][0] > 0)} for x in HOLDOUT}
+        def rule_cut(g: str, x: str) -> float | None:
+            rs = [r for v in s_[g].values() for r in v]
+            if not all(x in r["signals"] for r in rs):      # 고정신호 판에는 신호 판단 기록이 없다(370절 정정)
+                return None
+            return statistics.fmean(r["signals"][x].get("rule_vehicle", 0) + r["signals"][x].get("rule_ped", 0) for r in rs)
+
         block["safety"] = {g: {"place_collisions": sum(sum(r["place_collisions"].values()) for v in s_[g].values() for r in v),
                                "collisions_total": sum(r.get("collisions_total") or 0 for v in s_[g].values() for r in v),
                                "min_green_violations": sum(sum(sg.get("min_green_violations", 0) for sg in r["signals"].values()) for v in s_[g].values() for r in v),
-                               "rule_cut_holdout": {x: statistics.fmean(r["signals"][x].get("rule_vehicle", 0) + r["signals"][x].get("rule_ped", 0) for v in s_[g].values() for r in v) for x in HOLDOUT}}
+                               "rule_cut_holdout": {x: rule_cut(g, x) for x in HOLDOUT}}
                            for g in ("fixc", "A", "B", f"F@{mark}", f"S@{mark}")}
         rep["marks"][str(mark)] = block
     last = rep["marks"].get(str(cfg["marks"][-1]))
