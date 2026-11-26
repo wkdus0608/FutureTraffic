@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="598.169291pt" height="362.326pt" viewBox="0 0 598.169291 362.326" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-26T22:28:30.306528</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 362.326 
+L 598.169291 362.326 
+L 598.169291 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 59.522656 311.526 
+L 561.722656 311.526 
+L 561.722656 12.15 
+L 59.522656 12.15 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="59.522656" y="327.426" transform="rotate(-0 59.522656 327.426)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="156.099579" y="327.426" transform="rotate(-0 156.099579 327.426)">10</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="252.676502" y="327.426" transform="rotate(-0 252.676502 327.426)">20</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="349.253425" y="327.426" transform="rotate(-0 349.253425 327.426)">30</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="445.830349" y="327.426" transform="rotate(-0 445.830349 327.426)">40</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="542.407272" y="327.426" transform="rotate(-0 542.407272 327.426)">50</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 12px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="310.622656" y="351.526" transform="rotate(-0 310.622656 351.526)">학습 시간 (시간, 적을수록 좋음)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="316.476" transform="rotate(-0 53.522656 316.476)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="256.6008" transform="rotate(-0 53.522656 256.6008)">22%</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9"/>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="196.7256" transform="rotate(-0 53.522656 196.7256)">24%</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10"/>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="136.8504" transform="rotate(-0 53.522656 136.8504)">26%</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11"/>
+     <g id="text_12">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="76.9752" transform="rotate(-0 53.522656 76.9752)">28%</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_12"/>
+     <g id="text_13">
+      <text style="font-size: 11px; font-family: 'Apple SD Gothic Neo'; text-anchor: end; fill: #6b6b6b" x="53.522656" y="17.1" transform="rotate(-0 53.522656 17.1)">30%</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 12px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #6b6b6b" x="18" y="161.838" transform="rotate(-90 18 161.838)">기존 신호 대비 지연 감소율 (높을수록 좋음)</text>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <path d="M 493.153041 311.526 
+L 493.153041 142.165266 
+" clip-path="url(#p716fb1b8f3)" style="fill: none; stroke-dasharray: 3,6; stroke-dashoffset: 0; stroke: #8c8c8c; stroke-width: 2"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 282.615349 311.526 
+L 282.615349 118.271257 
+" clip-path="url(#p716fb1b8f3)" style="fill: none; stroke-dasharray: 3,6; stroke-dashoffset: 0; stroke: #7a3e9d; stroke-width: 2"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 59.522656 142.165266 
+L 493.153041 142.165266 
+" clip-path="url(#p716fb1b8f3)" style="fill: none; stroke-dasharray: 3,6; stroke-dashoffset: 0; stroke: #8c8c8c; stroke-width: 2"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 59.522656 118.271257 
+L 282.615349 118.271257 
+" clip-path="url(#p716fb1b8f3)" style="fill: none; stroke-dasharray: 3,6; stroke-dashoffset: 0; stroke: #7a3e9d; stroke-width: 2"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 59.522656 311.526 
+L 59.522656 12.15 
+" style="fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 59.522656 311.526 
+L 561.722656 311.526 
+" style="fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #7a3e9d" x="282.615349" y="79.643017" transform="rotate(-0 282.615349 79.643017)">방법 2  공유 PPO</text>
+   </g>
+   <g id="text_16">
+    <g id="patch_5">
+     <path d="M 226.714099 107.799337 
+L 338.516599 107.799337 
+L 338.516599 87.399337 
+L 226.714099 87.399337 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #222222" x="282.615349" y="101.199337" transform="rotate(-0 282.615349 101.199337)">26.5% 감소 · 23.1시간</text>
+   </g>
+   <g id="text_17">
+    <g id="patch_6">
+     <path d="M 435.889603 173.037186 
+L 550.416478 173.037186 
+L 550.416478 152.637186 
+L 435.889603 152.637186 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #222222" x="493.153041" y="166.437186" transform="rotate(-0 493.153041 166.437186)">25.7% 감소 · 44.9시간</text>
+   </g>
+   <g id="text_18">
+    <g id="patch_7">
+     <path d="M 392.396791 196.333506 
+L 593.909291 196.333506 
+L 593.909291 173.653506 
+L 392.396791 173.653506 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #222222" x="493.153041" y="189.193506" transform="rotate(-0 493.153041 189.193506)">방법 1  교차로별 모방 + 라운드 학습</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 491.151622 245.66328 
+Q 387.884228 245.66328 286.852901 245.66328 
+" style="fill: none; stroke: #7a3e9d; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 294.052901 249.26328 
+L 286.852901 245.66328 
+L 294.052901 242.06328 
+z
+" style="fill: #7a3e9d; stroke: #7a3e9d; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Apple SD Gothic Neo'; text-anchor: middle; fill: #7a3e9d" x="387.884195" y="230.98512" transform="rotate(-0 387.884195 230.98512)">학습 시간 약 절반</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m7527d61d36" d="M 0 8.062258 
+C 2.138136 8.062258 4.188987 7.212767 5.700877 5.700877 
+C 7.212767 4.188987 8.062258 2.138136 8.062258 0 
+C 8.062258 -2.138136 7.212767 -4.188987 5.700877 -5.700877 
+C 4.188987 -7.212767 2.138136 -8.062258 0 -8.062258 
+C -2.138136 -8.062258 -4.188987 -7.212767 -5.700877 -5.700877 
+C -7.212767 -4.188987 -8.062258 -2.138136 -8.062258 0 
+C -8.062258 2.138136 -7.212767 4.188987 -5.700877 5.700877 
+C -4.188987 7.212767 -2.138136 8.062258 0 8.062258 
+z
+" style="stroke: #ffffff; stroke-width: 3"/>
+    </defs>
+    <g clip-path="url(#p716fb1b8f3)">
+     <use xlink:href="#m7527d61d36" x="493.153041" y="142.165266" style="fill: #8c8c8c; stroke: #ffffff; stroke-width: 3"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m5ff2f2e747" d="M 0 8.062258 
+C 2.138136 8.062258 4.188987 7.212767 5.700877 5.700877 
+C 7.212767 4.188987 8.062258 2.138136 8.062258 0 
+C 8.062258 -2.138136 7.212767 -4.188987 5.700877 -5.700877 
+C 4.188987 -7.212767 2.138136 -8.062258 0 -8.062258 
+C -2.138136 -8.062258 -4.188987 -7.212767 -5.700877 -5.700877 
+C -7.212767 -4.188987 -8.062258 -2.138136 -8.062258 0 
+C -8.062258 2.138136 -7.212767 4.188987 -5.700877 5.700877 
+C -4.188987 7.212767 -2.138136 8.062258 0 8.062258 
+z
+" style="stroke: #ffffff; stroke-width: 3"/>
+    </defs>
+    <g clip-path="url(#p716fb1b8f3)">
+     <use xlink:href="#m5ff2f2e747" x="282.615349" y="118.271257" style="fill: #7a3e9d; stroke: #ffffff; stroke-width: 3"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p716fb1b8f3">
+   <rect x="59.522656" y="12.15" width="502.2" height="299.376"/>
+  </clipPath>
+ </defs>
+</svg>
