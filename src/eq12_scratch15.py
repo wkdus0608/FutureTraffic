@@ -6,9 +6,9 @@
 모든 저장은 SUMO 난수 42, 600판은 43·44도 돈다. 견줄 판은 14절 저장 판(15곳 고정 'fixed', 다시 배우지 않은 C·H).
 eq12_ppo·eq12_common·eq12_run·eq12_unseen·eq12_new13은 고치지 않는다(15곳 바꿔 끼우기는 eq12_new13.install, 학습 판은 eq12_unseen.episode_worker).
 
-조각(Colab 런타임 하나씩):
+조각(Colab 런타임 하나씩, 3개):
   0·1 = 신경망 42·43 학습(점검: 짧은 학습 판) → 600판 저장의 SUMO 난수 43·44 평가
-  2·3 = 신경망 42·43 저장이 생기는 대로 SUMO 난수 42 평가(점검: 평가 경로 = 14절 저장 판) → (조각 2) 요약
+  2 = 두 신경망의 저장이 생기는 대로 SUMO 난수 42 평가(점검: 평가 경로 = 14절 저장 판) → 요약
 
 사용:
   .venv/bin/python src/eq12_scratch15.py make-config
@@ -52,7 +52,7 @@ MID_SEEDS = [42]                                  # 판 수 곡선은 SUMO 난�
 JUDGE_SEEDS = [42, 43, 44]                        # 600판 = 14절과 같은 난수 3개
 NEAR_S = 1.0                                      # 알맞은 판 수: 600판이 짧은 정도 점추정 ≤ 1.0초(+ t95 하한 ≤ 0)
 GAP_S = 10.0                                      # 보조 나눔 gap10(373절과 같은 규칙)
-SHARDS = 4
+SHARDS = 3                                        # 11/26 사용자: 런타임 3개(375절)
 CHECK_EVAL = ("20220813", 3, 42, "unA42")         # 평가 경로 점검: 14절 C 저장 판과 같은지
 CHECK_TRAIN = ("20220823", 3, 42)                 # 짧은 학습 판 점검(13·15절 점검과 같은 조각)
 CODE = (*un.CODE, "src/eq12_unseen.py", "src/eq12_new13.py")
@@ -71,9 +71,11 @@ def policy_name(seed: int, mark: int) -> str:
     return f"S{int(seed)}e{int(mark)}"
 
 
-def shard_role(shard: int) -> tuple[str, int]:
-    """조각 → (일, 신경망 난수). 0·1 = 학습, 2·3 = 평가."""
-    return ("train" if shard < 2 else "eval"), SEEDS[shard % 2]
+def shard_role(shard: int) -> tuple[str, int | None]:
+    """조각 → (일, 신경망 난수). 0·1 = 신경망 42·43 학습(+600판 추가 난수 평가), 2 = 두 신경망 저장 평가(난수 42)."""
+    if not 0 <= shard < SHARDS:
+        raise ValueError(f"조각은 0~{SHARDS - 1}입니다: {shard}")
+    return ("train", SEEDS[shard]) if shard < 2 else ("eval", None)
 
 
 # ----------------------------------------------------------------------------- 설정
@@ -214,7 +216,7 @@ def eval_jobs(cfg: dict, out: Path, work: Path) -> list[dict]:
                 d, h = str(d), int(h)
                 for s in seeds:
                     pol = policy_name(seed, mark)
-                    shard = k if (mark == cfg["marks"][-1] and int(s) not in cfg["mid_seeds"]) else 2 + k     # 600판 추가 난수는 학습 조각이 학습 뒤에
+                    shard = k if (mark == cfg["marks"][-1] and int(s) not in cfg["mid_seeds"]) else 2         # 600판 추가 난수는 학습 조각이 학습 뒤에
                     rows.append({"name": f"{d}_{h:02d}_{pol}_{s}", "date": d, "hour": h, "seed": int(s), "policy": pol, "train_seed": int(seed), "mark": int(mark),
                                  "handover": er.handover_of(d, h), "out": str(out), "work": str(work), "shard": shard})
     return rows
@@ -305,26 +307,27 @@ def _mark_dir(out: Path, seed: int, mark: int) -> Path:
     return Path(out) / "train" / model_name(seed) / "marks" / f"e{mark}"
 
 
-def _local_mark(out: Path, work: Path, seed: int, mark: int, wait_s: int, status: Path, extra: dict) -> Path:
-    """저장이 Drive에 생기고 해시가 맞을 때까지 기다렸다가 로컬로 복사한다(다른 런타임이 쓰는 중일 수 있음)."""
+def _try_mark(out: Path, work: Path, seed: int, mark: int) -> Path | None:
+    """저장이 Drive에 있고 해시가 맞으면 로컬로 복사해 돌려준다. 아직 없거나 동기화 중이면 None(다른 런타임이 쓰는 중일 수 있음)."""
     src = _mark_dir(out, seed, mark)
     dest = Path(work) / "model" / f"{model_name(seed)}_e{mark}"
-    while True:
-        if (src / "manifest.json").exists() and (src / "model.npz").exists():
-            try:
-                shutil.rmtree(dest, ignore_errors=True)
-                shutil.copytree(src, dest)
-                pp.load_mark(dest)
-                return dest
-            except (ValueError, OSError, json.JSONDecodeError) as e:       # 아직 동기화 중
-                print(time.strftime("%H:%M"), f"{model_name(seed)} {mark}판 저장 읽기 실패, 다시 기다림: {e!r}", flush=True)
-        try:
-            t = json.loads((Path(out) / "train" / model_name(seed) / "status.json").read_text())
-        except (OSError, json.JSONDecodeError):
-            t = {}
-        pp._write_json(status, {**extra, "phase": "wait_mark", "mark": mark, "train_episodes": t.get("episodes"), "done": False, "ok": True})
-        print(time.strftime("%H:%M"), f"{model_name(seed)} {mark}판 저장을 기다립니다(학습 {t.get('episodes', 0)}판)", flush=True)
-        time.sleep(wait_s)
+    if not ((src / "manifest.json").exists() and (src / "model.npz").exists()):
+        return None
+    try:
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(src, dest)
+        pp.load_mark(dest)
+        return dest
+    except (ValueError, OSError, json.JSONDecodeError) as e:
+        print(time.strftime("%H:%M"), f"{model_name(seed)} {mark}판 저장 읽기 실패, 다시 기다림: {e!r}", flush=True)
+        return None
+
+
+def _train_episodes(out: Path, seed: int):
+    try:
+        return json.loads((Path(out) / "train" / model_name(seed) / "status.json").read_text()).get("episodes")
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 def _pool_eval(jobs: list[dict], workers: int, status: Path, extra: dict, have) -> int:
@@ -368,12 +371,22 @@ def run(un_root: Path, n13_root: Path, out: Path, work: Path, shard: int, worker
         if not st["finished"]:
             pp._write_json(status, {**extra, "phase": "train", "done": True, "ok": False, "failed": 1})
             return 1
-    for mark in cfg["marks"]:
-        todo = [j for j in mine if j["mark"] == mark and not (out / "runs" / f"{j['name']}.json.gz").exists()]
-        if not todo:
+    # 저장(신경망 × 판 수)마다: 저장 순서대로 보되, 먼저 생긴 저장부터 평가한다. 없으면 기다린다.
+    pending = sorted({(j["mark"], j["train_seed"]) for j in mine if not (out / "runs" / f"{j['name']}.json.gz").exists()})
+    while pending:
+        ready = {k: local for k in pending if (local := _try_mark(out, work, k[1], k[0])) is not None}      # 생긴 저장은 한꺼번에(일꾼을 놀리지 않게)
+        if not ready:
+            mark, s = pending[0]
+            eps = {model_name(t): _train_episodes(out, t) for t in sorted({t for _, t in pending})}
+            pp._write_json(status, {**extra, "phase": "wait_mark", "mark": mark, "model": model_name(s), "train_episodes": eps, "finished": have(), "done": False, "ok": True})
+            print(time.strftime("%H:%M"), f"저장을 기다립니다(다음 {model_name(s)} {mark}판, 학습 {eps})", flush=True)
+            time.sleep(wait_s)
             continue
-        local = _local_mark(out, work, seed, mark, wait_s, status, {**extra, "finished": have()})
-        failed += _pool_eval([{**j, "model": str(local)} for j in todo], workers, status, extra, have)
+        todo = [{**j, "model": str(ready[(j["mark"], j["train_seed"])])} for j in mine
+                if (j["mark"], j["train_seed"]) in ready and not (out / "runs" / f"{j['name']}.json.gz").exists()]
+        print(time.strftime("%H:%M"), "평가 시작:", ", ".join(f"{model_name(s)} {m}판" for m, s in sorted(ready)), f"{len(todo)}판", flush=True)
+        failed += _pool_eval(todo, workers, status, extra, have)
+        pending = [k for k in pending if k not in ready]
     left = len(mine) - have()
     pp._write_json(status, {**extra, "phase": "done", "finished": len(mine) - left, "failed": failed, "done": True, "ok": failed == 0 and left == 0})
     return 0 if failed == 0 and left == 0 else 1

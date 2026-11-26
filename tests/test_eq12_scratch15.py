@@ -32,10 +32,14 @@ class ConfigTest(unittest.TestCase):
         for j in jobs:
             self.assertEqual(len(j["name"].split("_")), 4)
             extra = j["mark"] == 600 and j["seed"] != 42
-            self.assertEqual(j["shard"], s15.SEEDS.index(j["train_seed"]) + (0 if extra else 2))
-            self.assertEqual(s15.shard_role(j["shard"])[1], j["train_seed"])
-        self.assertEqual({k: sum(j["shard"] == k for j in jobs) for k in range(4)}, {0: 92, 1: 92, 2: 276, 3: 276})
-        self.assertEqual([s15.shard_role(k)[0] for k in range(4)], ["train", "train", "eval", "eval"])
+            self.assertEqual(j["shard"], s15.SEEDS.index(j["train_seed"]) if extra else 2)
+            if extra:
+                self.assertEqual(s15.shard_role(j["shard"])[1], j["train_seed"])            # 학습한 조각이 자기 신경망 600판 추가 난수를 돈다
+        self.assertEqual(s15.SHARDS, 3)
+        self.assertEqual({k: sum(j["shard"] == k for j in jobs) for k in range(3)}, {0: 92, 1: 92, 2: 552})
+        self.assertEqual([s15.shard_role(k) for k in range(3)], [("train", 42), ("train", 43), ("eval", None)])
+        with self.assertRaises(ValueError):
+            s15.shard_role(3)
 
 
 def g(gain, lo, hi):
@@ -106,6 +110,46 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(fin["gap10"]["jam"]["windows"], 2)                                  # 11시 두 조각만 15곳 고정 − 12곳 고정 = 21초 > 10 → 막힘
         self.assertEqual(fin["safety"]["fixed"]["min_green_violations"], 0)
         self.assertIn("알맞은 판 수: 300판", md)
+
+
+class RunLoopTest(unittest.TestCase):
+    def test_eval_shard_waits_and_batches(self):
+        """평가 조각(2): 저장이 생긴 것부터 한꺼번에 평가하고, 없으면 기다리며, 끝나면 done·ok."""
+        import json
+        cfg = s15.config()
+        order = [(m, t) for m in cfg["marks"] for t in cfg["seeds"]]
+        calls, batches = {"n": 0}, []
+        orig = (s15._try_mark, s15._pool_eval, s15.time.sleep)
+
+        def fake_try(out, work, seed, mark):
+            return Path(f"/fake/{seed}_{mark}") if order.index((mark, seed)) < calls["n"] // 3 else None
+
+        def fake_pool(jobs, workers, status, extra, have):
+            batches.append(sorted({(j["mark"], j["train_seed"]) for j in jobs}))
+            for j in jobs:
+                self.assertEqual(j["model"], f"/fake/{j['train_seed']}_{j['mark']}")
+                rd._write_run(Path(j["out"]) / "runs" / f"{j['name']}.json.gz", {"name": j["name"]})
+            return 0
+
+        def fake_sleep(_):
+            calls["n"] += 1
+        try:
+            s15._try_mark, s15._pool_eval, s15.time.sleep = fake_try, fake_pool, fake_sleep
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "s15"
+                (out / "check").mkdir(parents=True)
+                (out / "check" / "shard2.json").write_text(json.dumps({"ok": True}))
+                code = s15.run(Path(tmp), Path(tmp), out, Path(tmp) / "work", 2, 1, wait_s=0)
+                st = json.loads((out / "status" / "shard2.json").read_text())
+                n = len(list((out / "runs").glob("*.json.gz")))
+        finally:
+            s15._try_mark, s15._pool_eval, s15.time.sleep = orig
+        self.assertEqual(code, 0)
+        self.assertEqual(n, 552)
+        self.assertEqual((st["phase"], st["done"], st["ok"], st["finished"]), ("done", True, True, 552))
+        flat = [k for b in batches for k in b]
+        self.assertEqual(flat, order)                                   # 저장 순서대로, 겹침 없이
+        self.assertGreater(calls["n"], 0)                               # 기다림이 있었다
 
 
 if __name__ == "__main__":

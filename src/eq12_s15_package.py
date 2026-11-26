@@ -1,6 +1,6 @@
 """EQ12S15(추가 탐색, 15곳 지도에서 처음부터 학습) Colab 덧묶음(FutureTraffic_EQ12S15_patch.zip)과 노트북 4개를 만든다.
-조각 0·1 = 신경망 s15n42·s15n43 학습(점검: 15곳 짧은 학습 판) → 600판 저장의 SUMO 난수 43·44 평가.
-조각 2·3 = 같은 신경망의 저장(100~600판)이 생기는 대로 SUMO 난수 42 평가(점검: 평가 경로 = 14절 저장 판). 조각 2가 요약.
+조각 3개(런타임 3개, 375절): 0·1 = 신경망 s15n42·s15n43 학습(점검: 15곳 짧은 학습 판) → 600판 저장의 SUMO 난수 43·44 평가.
+조각 2 = 두 신경망의 저장(100~600판)이 생기는 대로 SUMO 난수 42 평가(점검: 평가 경로 = 14절 저장 판) → 요약.
 노트북은 'EQ12FINAL 묶음(Drive 서버 확인 끝) + 바뀐 파일만 든 덧묶음'을 쓴다(356절과 같은 방식). 얹은 뒤 모든 파일을 전체 목록의 SHA-256과 대조한다.
   .venv/bin/python src/eq12_s15_package.py
   .venv/bin/python src/eq12_s15_package.py --verify <zip>
@@ -29,7 +29,7 @@ OUT = PROJECT / "results/colab/FutureTraffic_EQ12S15.zip"
 PATCH_OUT = PROJECT / "results/colab/FutureTraffic_EQ12S15_patch.zip"
 BASE_ZIP = unp.BASE_ZIP
 BASE_EXPERIMENT = unp.BASE_EXPERIMENT
-SHARDS = 4
+SHARDS = 3
 MODELS = ("s15n42", "s15n43")
 NOTEBOOKS = {f"shard{s}": PROJECT / f"notebooks/EQ12S15_shard{s}.ipynb" for s in range(SHARDS)}
 EXPERIMENT = "EQ12S15_V1"
@@ -44,7 +44,7 @@ assert '"EQ12S15_V1"' in ZIP_CELL and "EQ12FT" not in ZIP_CELL
 TESTS_CELL = unp.TESTS_CELL
 assert "test_eq12_*.py" in TESTS_CELL
 
-RUN_INTRO = """# EQ12S15 — 15곳 지도에서 처음부터 학습(추가 탐색), 조각 {shard} (네 조각을 런타임 하나씩)
+RUN_INTRO = """# EQ12S15 — 15곳 지도에서 처음부터 학습(추가 탐색), 조각 {shard} (세 조각을 런타임 하나씩)
 
 새 교차로 3곳(204817·203037·cluster_634204_634264)에 신호를 단 15곳 지도에서, 곳 구분 없는 공유 PPO를 **빈 신경망에서 600판** 배웁니다.
 12곳 지도에서 배운 신경망을 그대로 붙였을 때(EQ12N13 V2)는 붐빌 때 204817이 병목이 되어 막혔습니다. 이번에는 15곳 지도에서 다시 배우면 고정신호를 넘는지, **몇 판이면 충분한지(100판마다 저장·평가)** 봅니다.
@@ -55,15 +55,15 @@ RUN_INTRO = """# EQ12S15 — 15곳 지도에서 처음부터 학습(추가 탐�
 방법은 `results/explore/eq12_20261118/사전등록.md` 16절(추가 탐색)에 적었습니다.
 
 - 코드는 Drive의 `FutureTraffic_EQ12FINAL.zip`(바탕)에 `FutureTraffic_EQ12S15_patch.zip`(바뀐 파일만)을 얹어 씁니다. 얹은 뒤 모든 파일을 EQ12S15 목록의 SHA-256과 대조합니다.
-- 런타임 유형 **CPU + 높은 RAM(CPU 8개)** 을 고르고 **런타임 → 모두 실행**을 누르세요. GPU는 필요 없습니다. 네 조각을 **동시에** 시작하세요.
+- 런타임 유형 **CPU + 높은 RAM(CPU 8개)** 을 고르고 **런타임 → 모두 실행**을 누르세요. GPU는 필요 없습니다. 세 조각을 **동시에** 시작하세요.
 - 처음 약 10분은 점검입니다. 학습 조각은 15곳 짧은 학습 판, 평가 조각은 '평가 판이 EQ12N13 V2 저장 판과 같은지'를 봅니다. 다르면 멈춥니다.
 - 끊기면(Colab 24시간 상한 포함) 그 노트북만 다시 **모두 실행**하세요. 학습은 마지막 갱신부터, 평가는 끝난 판을 건너뛰고 이어 갑니다.
 - **요약 노트북은 따로 없습니다.** {last}
 """
 ROLE_TRAIN = "신경망 {model} 600판 학습(어림 8~11시간, 100판마다 저장) 뒤 600판 저장의 SUMO 난수 43·44 평가 92판(약 1시간)."
-ROLE_EVAL = ("신경망 {model}의 저장(100·200·…·600판)이 Drive에 생기는 대로 SUMO 난수 42로 평가합니다(저장마다 46판, 합 276판). "
-             "학습 조각과 함께 돌아, 학습이 끝나고 1시간쯤 안에 끝납니다. 저장을 기다리는 동안에는 '저장 기다림'이 보입니다.")
-LAST_2 = "이 조각(2)은 자기 일이 끝나면 다른 세 조각을 기다렸다가 요약까지 만듭니다. 맨 아래 칸에 표가 나오면 \"끝났어\"라고 알려 주세요. 결과: Drive `FutureTraffic/eq12_s15/summary/`."
+ROLE_EVAL = ("두 신경망(s15n42·s15n43)의 저장(100·200·…·600판)이 Drive에 생기는 대로 SUMO 난수 42로 평가합니다(저장마다 46판 × 2, 합 552판). "
+             "학습 조각과 함께 돌아, 학습이 끝나고 1~1.5시간쯤 안에 끝납니다. 저장을 기다리는 동안에는 '저장 기다림'이 보입니다.")
+LAST_2 = "이 조각(2)은 자기 일이 끝나면 다른 두 조각을 기다렸다가 요약까지 만듭니다. 맨 아래 칸에 표가 나오면 \"끝났어\"라고 알려 주세요. 결과: Drive `FutureTraffic/eq12_s15/summary/`."
 LAST_N = "이 조각이 끝나도 따로 할 일은 없습니다. 요약은 조각 2 노트북이 만듭니다."
 
 SETUP = (ftp.SETUP.replace("FutureTraffic_EQ12FT_patch.zip", "FutureTraffic_EQ12S15_patch.zip").replace('Path("/content/FutureTraffic_EQ12FT")', 'Path("/content/FutureTraffic_EQ12S15")')
@@ -77,17 +77,18 @@ for need in (UN_ROOT / "train" / "unA42" / "marks" / "e1500" / "model.npz", N13_
              DRIVE / "eq12_fixc" / "runs"):
     assert need.exists(), f"필요한 Drive 결과가 없습니다: {need}"
 LOGS = OUT / "logs" / f"shard{SHARD}"
-MODEL = ("s15n42", "s15n43")[SHARD % 2]
+MODELS = ("s15n42", "s15n43")
+assert SHARD in (0, 1, 2), "EQ12S15 조각은 0·1·2입니다."
 
 def describe(name):
     s = colab.read_json(OUT / "status" / f"shard{SHARD}.json") or {}
-    t = colab.read_json(OUT / "train" / MODEL / "status.json") or {}
     if s.get("phase") == "train":
+        t = colab.read_json(OUT / "train" / MODELS[SHARD] / "status.json") or {}
         last = t.get("last") or {}
-        return (f"[학습 {MODEL}] {t.get('episodes', 0)}/{t.get('budget', '?')}판, 저장 {t.get('saved_marks')}, 최근 학습 판 도로망 {t.get('recent_network_s')}, "
+        return (f"[학습 {MODELS[SHARD]}] {t.get('episodes', 0)}/{t.get('budget', '?')}판, 저장 {t.get('saved_marks')}, 최근 학습 판 도로망 {t.get('recent_network_s')}, "
                 f"버림 {t.get('discarded', 0)}, {t.get('hours', 0):.1f}시간, 한 바퀴 {last.get('round_seconds')}초")
     if s.get("phase") == "wait_mark":
-        return f"[저장 기다림 {MODEL} {s.get('mark')}판] 학습 {t.get('episodes', 0)}/{t.get('budget', '?')}판 | 이 조각 평가 {s.get('finished', 0)}/{s.get('jobs', '?')}판"
+        return f"[저장 기다림 {s.get('model')} {s.get('mark')}판] 학습 {s.get('train_episodes')} | 이 조각 평가 {s.get('finished', 0)}/{s.get('jobs', '?')}판"
     return f"[{s.get('phase', '?')}] {s.get('finished', 0)}/{s.get('jobs', '?')}판, 실패 {s.get('failed', 0)}, 끝 {s.get('done', False)}"
 
 pids = colab.launch({f"eq12s15_shard{SHARD}": ["src/eq12_scratch15.py", "run", "--un", str(UN_ROOT), "--n13", str(N13_ROOT), "--out", str(OUT), "--work", "/content/eq12s",
@@ -96,9 +97,9 @@ code = colab.watch(pids, LOGS, 300, describe)
 assert code == 0, "오류가 났습니다. 위 로그를 저에게 보내 주세요(다시 실행하면 끝난 일은 건너뜁니다)."
 print("이 조각 끝.")'''
 
-SUMMARY_CELL = '''# (조각 2만) 네 조각이 모두 끝날 때까지 5분마다 확인한 뒤 요약(SUMO 없음). 15곳 고정·다시 안 배운 C·H는 Drive eq12_n13v2/runs, 12곳 고정은 eq12_fixc/runs.
+SUMMARY_CELL = '''# (조각 2만) 세 조각이 모두 끝날 때까지 5분마다 확인한 뒤 요약(SUMO 없음). 15곳 고정·다시 안 배운 C·H는 Drive eq12_n13v2/runs, 12곳 고정은 eq12_fixc/runs.
 def statuses():
-    return [colab.read_json(OUT / "status" / f"shard{s}.json") or {} for s in range(4)]
+    return [colab.read_json(OUT / "status" / f"shard{s}.json") or {} for s in range(3)]
 
 while True:
     ss = statuses()
@@ -118,7 +119,7 @@ print("요약 코드:", code, "(0이면 끝)")'''
 def notebook(name: str) -> dict:
     shard = int(name.removeprefix("shard"))
     steps = [SETUP.format(shard=shard), ZIP_CELL, NET12_CELL, PACKAGES_CELL, TESTS_CELL, RUN_CELL] + ([SUMMARY_CELL] if shard == 2 else [])
-    role = (ROLE_TRAIN if shard < 2 else ROLE_EVAL).format(model=MODELS[shard % 2])
+    role = ROLE_TRAIN.format(model=MODELS[shard]) if shard < 2 else ROLE_EVAL
     intro = RUN_INTRO.format(shard=shard, role=role, last=LAST_2 if shard == 2 else LAST_N)
     return _wrap([base._cell("markdown", intro)] + [base._cell("code", c) for c in steps])
 
