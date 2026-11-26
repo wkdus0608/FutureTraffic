@@ -77,25 +77,16 @@ for p, dx, dy, ha in ((pts[0], 0.35, -0.2, "left"), (pts[1], 0.35, -0.4, "left")
     ax.text(p["hours"] + dx, p["pct"] + dy, f"{p['ep']}판", ha=ha, va="center", fontsize=11, color=MUTED)
 
 # 알맞은 지점(400판) 이름표
-ax.text(knee["hours"] + 0.15, knee["pct"] - 2.0, "400판 · 약 5.5시간", ha="left", va="top",
+ax.text(knee["hours"] + 0.15, knee["pct"] - 2.0, "400판", ha="left", va="top",
         fontsize=14, fontweight="bold", color=C_S, bbox=LABEL_BG)
-ax.text(knee["hours"] + 0.15, knee["pct"] - 3.7, f"{knee['pct']:.1f}% 감소 · 1,500판 성능의 {share:.0f}%",
+ax.text(knee["hours"] + 0.15, knee["pct"] - 3.7, f"{knee['pct']:.1f}% 감소",
         ha="left", va="top", fontsize=12, color=INK, bbox=LABEL_BG)
 
 # 1,500판 이름표
-ax.text(full["hours"], full["pct"] + 2.3, f"1,500판 · 약 {full['hours']:.0f}시간", ha="center", va="bottom",
+ax.text(full["hours"], full["pct"] + 2.3, "1,500판", ha="center", va="bottom",
         fontsize=13, fontweight="bold", color=INK)
 ax.text(full["hours"], full["pct"] + 0.7, f"{full['pct']:.1f}% 감소", ha="center", va="bottom",
         fontsize=12, color=INK)
-
-# 학습 시간 절약 화살표
-y_arrow = 8.5
-ax.annotate("", xy=(knee["hours"], y_arrow), xytext=(full["hours"], y_arrow),
-            arrowprops=dict(arrowstyle="-|>", color=C_S, lw=2, mutation_scale=18))
-ax.text((knee["hours"] + full["hours"]) / 2, y_arrow + 0.6, f"학습 시간 약 {100 - time_share:.0f}% 절약",
-        ha="center", va="bottom", fontsize=14, fontweight="bold", color=C_S)
-for x in (knee["hours"], full["hours"]):
-    ax.plot([x, x], [0, y_arrow], ls=(0, (1.5, 3)), lw=1.2, color=AXIS, zorder=1)
 
 # 축
 ax.set_xlim(0, X_MAX)
