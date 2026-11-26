@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120">
+<defs>
+<marker id="ah_3e4c59" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker>
+<marker id="ah_0f766e" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+<marker id="ah_1d4ed8" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+<marker id="ah_b45309" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="ah_15803d" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+</defs>
+<rect width="1800" height="1120" fill="#ffffff"/>
+<text x="40" y="62" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="40" font-weight="800" fill="#1f2933" text-anchor="start">12개 교차로가 신경망 하나를 함께 쓰는 PPO 신호 제어</text>
+<text x="40" y="100" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="22" font-weight="400" fill="#52606d" text-anchor="start">SUMO 시뮬레이션 · AI Hub 교통량 기준</text>
+<rect x="40" y="140" width="400" height="520" rx="18" fill="#eef2f6" stroke="#3e4c59" stroke-width="2.5"/>
+<circle cx="74" cy="178" r="19" fill="#3e4c59"/>
+<text x="74" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="104" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="28" font-weight="800" fill="#3e4c59" text-anchor="start">SUMO 시뮬레이션</text>
+<text x="70" y="226" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">AI Hub 실제 교통량으로 차를 만들고</text>
+<text x="70" y="252" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">12개 교차로를 동시에 운영</text>
+<line x1="75" y1="310" x2="410" y2="310" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="75" y1="405" x2="410" y2="405" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="75" y1="500" x2="410" y2="500" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="115" y1="270" x2="115" y2="540" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="200" y1="270" x2="200" y2="540" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="285" y1="270" x2="285" y2="540" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="370" y1="270" x2="370" y2="540" stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>
+<line x1="370" y1="500" x2="440" y2="575" stroke="#c3ccd6" stroke-width="8" stroke-dasharray="4 10" stroke-linecap="round"/>
+<circle cx="440" cy="575" r="17" fill="#fff" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="415" y="623" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#3e4c59" text-anchor="end">새 교차로</text>
+<circle cx="115" cy="310" r="17" fill="#3e4c59"/>
+<text x="115" y="316" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="200" cy="310" r="17" fill="#3e4c59"/>
+<text x="200" y="316" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="285" cy="310" r="17" fill="#3e4c59"/>
+<text x="285" y="316" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="370" cy="310" r="17" fill="#3e4c59"/>
+<text x="370" y="316" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="115" cy="405" r="17" fill="#3e4c59"/>
+<text x="115" y="411" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="200" cy="405" r="17" fill="#3e4c59"/>
+<text x="200" y="411" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="285" cy="405" r="17" fill="#3e4c59"/>
+<text x="285" y="411" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<circle cx="370" cy="405" r="17" fill="#3e4c59"/>
+<text x="370" y="411" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<circle cx="115" cy="500" r="17" fill="#3e4c59"/>
+<text x="115" y="506" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<circle cx="200" cy="500" r="17" fill="#3e4c59"/>
+<text x="200" y="506" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<circle cx="285" cy="500" r="17" fill="#3e4c59"/>
+<text x="285" y="506" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<circle cx="370" cy="500" r="17" fill="#3e4c59"/>
+<text x="370" y="506" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<text x="440" y="581" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="20" font-weight="700" fill="#3e4c59" text-anchor="middle">+</text>
+<rect x="500" y="140" width="380" height="520" rx="18" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+<circle cx="534" cy="178" r="19" fill="#0f766e"/>
+<text x="534" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="564" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="28" font-weight="800" fill="#0f766e" text-anchor="start">교차로마다 같은 입력</text>
+<text x="530" y="226" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">각 교차로가 자기 상황을</text>
+<text x="530" y="252" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">같은 형식의 숫자 68개로 정리</text>
+<rect x="554" y="314" width="296" height="290" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<rect x="542" y="302" width="296" height="290" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<rect x="530" y="290" width="296" height="290" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="552" y="330" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="21" font-weight="800" fill="#0f766e" text-anchor="start">교차로 k의 상태 (68칸)</text>
+<circle cx="560" cy="369" r="5" fill="#0f766e"/>
+<text x="576" y="376" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="start">방향·이동별 차 수, 멈춘 차</text>
+<circle cx="560" cy="415" r="5" fill="#0f766e"/>
+<text x="576" y="422" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="start">정지선까지 거리</text>
+<circle cx="560" cy="461" r="5" fill="#0f766e"/>
+<text x="576" y="468" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="start">진입 대기, 오래 기다린 차</text>
+<circle cx="560" cy="507" r="5" fill="#0f766e"/>
+<text x="576" y="514" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="start">지금 녹색과 경과 시간</text>
+<circle cx="560" cy="553" r="5" fill="#0f766e"/>
+<text x="576" y="560" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="start">보행 여유, 시각</text>
+<text x="690.0" y="638" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">모든 교차로가 같은 항목</text>
+<rect x="940" y="140" width="400" height="520" rx="18" fill="#e8eefc" stroke="#1d4ed8" stroke-width="3.5"/>
+<circle cx="974" cy="178" r="19" fill="#1d4ed8"/>
+<text x="974" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1004" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="28" font-weight="800" fill="#1d4ed8" text-anchor="start">공유 PPO 신경망 1개</text>
+<text x="970" y="226" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">12곳이 같은 신경망으로 판단</text>
+<line x1="1000" y1="309.5833333333333" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="309.5833333333333" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="309.5833333333333" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="309.5833333333333" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="309.5833333333333" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="348.75" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="348.75" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="348.75" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="348.75" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="348.75" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="387.9166666666667" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="387.9166666666667" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="387.9166666666667" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="387.9166666666667" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="387.9166666666667" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="427.08333333333337" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="427.08333333333337" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="427.08333333333337" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="427.08333333333337" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="427.08333333333337" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="466.25" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="466.25" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="466.25" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="466.25" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="466.25" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="505.41666666666663" x2="1090" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="505.41666666666663" x2="1090" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="505.41666666666663" x2="1090" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="505.41666666666663" x2="1090" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1000" y1="505.41666666666663" x2="1090" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="313.5" x2="1180" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="313.5" x2="1180" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="313.5" x2="1180" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="313.5" x2="1180" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="313.5" x2="1180" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="360.5" x2="1180" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="360.5" x2="1180" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="360.5" x2="1180" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="360.5" x2="1180" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="360.5" x2="1180" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="407.5" x2="1180" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="407.5" x2="1180" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="407.5" x2="1180" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="407.5" x2="1180" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="407.5" x2="1180" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="454.5" x2="1180" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="454.5" x2="1180" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="454.5" x2="1180" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="454.5" x2="1180" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="454.5" x2="1180" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="501.5" x2="1180" y2="313.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="501.5" x2="1180" y2="360.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="501.5" x2="1180" y2="407.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="501.5" x2="1180" y2="454.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1090" y1="501.5" x2="1180" y2="501.5" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="313.5" x2="1270" y2="298" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="313.5" x2="1270" y2="340" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="313.5" x2="1270" y2="382" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="313.5" x2="1270" y2="424" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="313.5" x2="1270" y2="505" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="360.5" x2="1270" y2="298" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="360.5" x2="1270" y2="340" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="360.5" x2="1270" y2="382" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="360.5" x2="1270" y2="424" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="360.5" x2="1270" y2="505" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="407.5" x2="1270" y2="298" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="407.5" x2="1270" y2="340" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="407.5" x2="1270" y2="382" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="407.5" x2="1270" y2="424" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="407.5" x2="1270" y2="505" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="454.5" x2="1270" y2="298" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="454.5" x2="1270" y2="340" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="454.5" x2="1270" y2="382" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="454.5" x2="1270" y2="424" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="454.5" x2="1270" y2="505" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="501.5" x2="1270" y2="298" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="501.5" x2="1270" y2="340" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="501.5" x2="1270" y2="382" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="501.5" x2="1270" y2="424" stroke="#9db4ec" stroke-width="1.2"/>
+<line x1="1180" y1="501.5" x2="1270" y2="505" stroke="#9db4ec" stroke-width="1.2"/>
+<circle cx="1000" cy="309.5833333333333" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1000" cy="348.75" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1000" cy="387.9166666666667" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1000" cy="427.08333333333337" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1000" cy="466.25" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1000" cy="505.41666666666663" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1090" cy="313.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1090" cy="360.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1090" cy="407.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1090" cy="454.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1090" cy="501.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1180" cy="313.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1180" cy="360.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1180" cy="407.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1180" cy="454.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1180" cy="501.5" r="11" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1270" cy="298" r="12" fill="#1d4ed8"/>
+<circle cx="1270" cy="340" r="12" fill="#1d4ed8"/>
+<circle cx="1270" cy="382" r="12" fill="#1d4ed8"/>
+<circle cx="1270" cy="424" r="12" fill="#1d4ed8"/>
+<circle cx="1270" cy="505" r="12" fill="#fff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="1000" y="561" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#1d4ed8" text-anchor="middle">입력</text>
+<text x="1090" y="561" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#1d4ed8" text-anchor="middle">64</text>
+<text x="1180" y="561" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#1d4ed8" text-anchor="middle">64</text>
+<text x="1250" y="276" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="start">행위자</text>
+<text x="1250" y="545" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="start">평가자</text>
+<text x="970" y="600" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">행위자: 다음 녹색 후보 4개의 점수</text>
+<text x="970" y="632" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">평가자: 지금 상황이 얼마나 좋은지</text>
+<rect x="1400" y="140" width="360" height="520" rx="18" fill="#fdf3e4" stroke="#b45309" stroke-width="2.5"/>
+<circle cx="1434" cy="178" r="19" fill="#b45309"/>
+<text x="1434" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1464" y="186" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="28" font-weight="800" fill="#b45309" text-anchor="start">안전 규칙 → 신호</text>
+<text x="1430" y="226" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">신경망은 허용된 녹색 안에서만</text>
+<text x="1430" y="252" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">다음 신호를 고른다</text>
+<rect x="1430" y="290" width="300" height="74" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+<text x="1452" y="323" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">최소 녹색 시간</text>
+<text x="1452" y="350" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="17" font-weight="400" fill="#52606d" text-anchor="start">보장</text>
+<rect x="1430" y="382" width="300" height="74" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+<text x="1452" y="415" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">보행자 건널 시간</text>
+<text x="1452" y="442" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="17" font-weight="400" fill="#52606d" text-anchor="start">보장</text>
+<rect x="1430" y="474" width="300" height="74" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+<text x="1452" y="507" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">전적색(정리 시간)</text>
+<text x="1452" y="534" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="17" font-weight="400" fill="#52606d" text-anchor="start">자동 삽입</text>
+<rect x="1488.0" y="558" width="184" height="56" rx="28" fill="#1f2933" stroke="#1f2933" stroke-width="0"/>
+<circle cx="1526.0" cy="586" r="17" fill="#4b5563"/>
+<circle cx="1580.0" cy="586" r="17" fill="#4b5563"/>
+<circle cx="1634.0" cy="586" r="17" fill="#22c55e"/>
+<text x="1580.0" y="644" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="21" font-weight="800" fill="#b45309" text-anchor="middle">다음 녹색 켜기</text>
+<path d="M444,440 L488,440" fill="none" stroke="#3e4c59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_3e4c59)"/>
+<text x="470.0" y="424" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#3e4c59" text-anchor="middle">상태</text>
+<path d="M884,440 L928,440" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_0f766e)"/>
+<text x="910.0" y="424" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">68칸</text>
+<path d="M1344,440 L1388,440" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_1d4ed8)"/>
+<text x="1370.0" y="424" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#1d4ed8" text-anchor="middle">선택</text>
+<path d="M1580.0,664 L1580.0,700 L240.0,700 L240.0,674" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_b45309)"/>
+<rect x="820" y="678" width="420" height="44" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="1030" y="708" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="700" fill="#b45309" text-anchor="middle">신호가 바뀌면 차 흐름이 바뀌고, 다시 ①로</text>
+<rect x="40" y="760" width="1720" height="250" rx="18" fill="#eaf6ec" stroke="#15803d" stroke-width="2.5" stroke-dasharray="10 7"/>
+<text x="70" y="806" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="28" font-weight="800" fill="#15803d" text-anchor="start">학습 (시뮬레이션 안에서만)</text>
+<text x="70" y="840" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#52606d" text-anchor="start">실제 운영 때는 학습 없이 ③ 신경망만 사용</text>
+<rect x="520" y="792" width="300" height="150" rx="14" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+<text x="670.0" y="836" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="24" font-weight="800" fill="#15803d" text-anchor="middle">보상</text>
+<text x="670.0" y="878" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">교차로마다 자기 지연이</text>
+<text x="670.0" y="908" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">줄면 +, 늘면 −</text>
+<path d="M828,867.0 L878,867.0" fill="none" stroke="#15803d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_15803d)"/>
+<rect x="890" y="792" width="300" height="150" rx="14" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+<text x="1040.0" y="836" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="24" font-weight="800" fill="#15803d" text-anchor="middle">경험 모으기</text>
+<text x="1040.0" y="878" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">12곳의 판단을</text>
+<text x="1040.0" y="908" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">한 묶음으로 (8판마다)</text>
+<path d="M1198,867.0 L1248,867.0" fill="none" stroke="#15803d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah_15803d)"/>
+<rect x="1260" y="792" width="300" height="150" rx="14" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+<text x="1410.0" y="836" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="24" font-weight="800" fill="#15803d" text-anchor="middle">PPO 갱신</text>
+<text x="1410.0" y="878" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">행위자·평가자를</text>
+<text x="1410.0" y="908" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="19" font-weight="400" fill="#1f2933" text-anchor="middle">조금씩 함께 고침</text>
+<path d="M1568,867.0 L1640,867.0 L1640,708 L1280,708 L1280,672" fill="none" stroke="#15803d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10" marker-end="url(#ah_15803d)"/>
+<text x="70" y="910" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">보상 = −(그 교차로 구간의</text>
+<text x="70" y="938" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">시간 손실 증가 + 진입 대기 차)</text>
+<text x="70" y="974" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="18" font-weight="700" fill="#15803d" text-anchor="start">같은 규칙을 12곳 모두에 적용</text>
+<text x="40" y="1084" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="17" font-weight="400" fill="#52606d" text-anchor="start">* 최종 평가 모델은 68칸에 교차로 구분 12칸을 더해 사용했다. 새 교차로 시험은 구분 칸 없이 같은 68칸으로 붙였다.</text>
+<text x="40" y="1110" font-family="Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif" font-size="17" font-weight="400" fill="#52606d" text-anchor="start">* 결과는 모두 SUMO 시뮬레이션 기준이며 실제 도로 성능을 뜻하지 않는다.</text>
+</svg>
