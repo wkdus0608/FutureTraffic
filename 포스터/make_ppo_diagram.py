@@ -1,225 +1,210 @@
-"""포스터용 공유 PPO 구조도(SVG). 사용: python3 make_ppo_diagram.py <출력.svg>"""
+"""포스터용 공유 PPO 구조도(SVG).
+
+위: 공유 PPO 기술 설명 상자, 아래: 상자 바닥에서 12개 교차로(도로 그림)로 내려가는 화살표.
+사용: python3 make_ppo_diagram.py <출력.svg>
+값의 근거: config/eq12_p2_v1.json, src/eq12_ppo.py, PROJECT_PROGRESS.md 340·351·354절.
+"""
 import sys
 
-W, H = 1800, 1120
+W, H = 1800, 1150
 F = "Apple SD Gothic Neo, AppleSDGothicNeo, sans-serif"
-
-C = {
-    "ink": "#1f2933", "sub": "#52606d", "line": "#9aa5b1",
-    "sumo": "#3e4c59", "sumo_bg": "#eef2f6",
-    "obs": "#0f766e", "obs_bg": "#e6f4f1",
-    "net": "#1d4ed8", "net_bg": "#e8eefc",
-    "rule": "#b45309", "rule_bg": "#fdf3e4",
-    "learn": "#15803d", "learn_bg": "#eaf6ec",
-}
+INK, SUB = "#1f2933", "#52606d"
+NET, NET_BG, NET_LT = "#1d4ed8", "#eef3fe", "#c7d6fb"
+ACC = {"in": "#0f766e", "nn": "#1d4ed8", "act": "#b45309", "rw": "#be123c", "lr": "#15803d"}
 
 out = []
 a = out.append
 
 
-def text(x, y, s, size=22, color=C["ink"], weight=400, anchor="start"):
-    a(f'<text x="{x}" y="{y}" font-family="{F}" font-size="{size}" '
-      f'font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{s}</text>')
+def text(x, y, s, size=20, color=INK, weight=400, anchor="start", opacity=1.0):
+    op = f' opacity="{opacity}"' if opacity < 1 else ""
+    a(f'<text x="{x}" y="{y}" font-family="{F}" font-size="{size}" font-weight="{weight}" '
+      f'fill="{color}" text-anchor="{anchor}"{op}>{s}</text>')
 
 
-def box(x, y, w, h, fill, stroke, r=18, sw=2.5, dash=None):
+def rect(x, y, w, h, fill, stroke="none", r=12, sw=2, dash=None, opacity=1.0):
     d = f' stroke-dasharray="{dash}"' if dash else ""
-    a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" '
-      f'stroke="{stroke}" stroke-width="{sw}"{d}/>')
+    op = f' opacity="{opacity}"' if opacity < 1 else ""
+    a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" '
+      f'stroke-width="{sw}"{d}{op}/>')
 
 
-def badge(x, y, n, color):
-    a(f'<circle cx="{x}" cy="{y}" r="19" fill="{color}"/>')
-    text(x, y + 8, n, 22, "#fff", 700, "middle")
-
-
-def arrow(path, color, sw=5, dash=None, marker="ah"):
+def arrow(x1, y1, x2, y2, color, sw=4, dash=None, mk="ah"):
     d = f' stroke-dasharray="{dash}"' if dash else ""
-    a(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="{sw}" '
-      f'stroke-linecap="round" stroke-linejoin="round"{d} marker-end="url(#{marker}_{color[1:]})"/>')
+    a(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{sw}" '
+      f'stroke-linecap="round"{d} marker-end="url(#{mk})"/>')
+
+
+def heading(x, y, n, t, color):
+    a(f'<circle cx="{x + 16}" cy="{y - 8}" r="16" fill="{color}"/>')
+    text(x + 16, y - 1, n, 19, "#fff", 700, "middle")
+    text(x + 42, y, t, 23, color, 800)
+
+
+def bullet(x, y, s, color, size=18):
+    a(f'<circle cx="{x}" cy="{y - 6}" r="4" fill="{color}"/>')
+    text(x + 14, y, s, size)
+
+
+def layer_row(x, y, labels, color, fills):
+    """[80] → [64] → [64] → [출력] 블록 한 줄."""
+    bw, bh, gap = 92, 46, 34
+    for i, (lab, fill) in enumerate(zip(labels, fills)):
+        xx = x + i * (bw + gap)
+        rect(xx, y, bw, bh, fill, color, 10, 2)
+        text(xx + bw / 2, y + 30, lab, 18, color if fill == "#fff" else "#fff", 800, "middle")
+        if i < len(labels) - 1:
+            arrow(xx + bw + 4, y + bh / 2, xx + bw + gap - 6, y + bh / 2, color, 3, mk="ahs")
+
+
+def intersection(cx, cy, s=112, ghost=False):
+    """위에서 본 네거리 그림."""
+    op = 0.45 if ghost else 1.0
+    g = f'<g opacity="{op}">' if ghost else "<g>"
+    a(g)
+    half, rw = s / 2, 38
+    rect(cx - half, cy - half, s, s, "#dbe7d3", r=14)
+    rect(cx - half, cy - rw / 2, s, rw, "#4b5563", r=0)
+    rect(cx - rw / 2, cy - half, rw, s, "#4b5563", r=0)
+    # 가운데 선(노랑)
+    for x1, y1, x2, y2 in [(cx - half, cy, cx - rw / 2 - 11, cy), (cx + rw / 2 + 11, cy, cx + half, cy),
+                           (cx, cy - half, cx, cy - rw / 2 - 11), (cx, cy + rw / 2 + 11, cx, cy + half)]:
+        a(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#facc15" stroke-width="2"/>')
+    # 횡단보도
+    for i in range(5):
+        o = -rw / 2 + 3 + i * 7
+        rect(cx - rw / 2 - 10, cy + o, 7, 4, "#fff", r=0)
+        rect(cx + rw / 2 + 3, cy + o, 7, 4, "#fff", r=0)
+        rect(cx + o, cy - rw / 2 - 10, 4, 7, "#fff", r=0)
+        rect(cx + o, cy + rw / 2 + 3, 4, 7, "#fff", r=0)
+    # 차
+    cars = [(cx - half + 6, cy + 4, 13, 7, "#60a5fa"), (cx - half + 23, cy + 4, 13, 7, "#f87171"),
+            (cx + half - 19, cy - 11, 13, 7, "#fbbf24"),
+            (cx + 4, cy + half - 19, 7, 13, "#a78bfa"), (cx - 11, cy - half + 6, 7, 13, "#34d399")]
+    for x, y, w, h, c in cars:
+        rect(x, y, w, h, c, r=2)
+    # 신호등
+    sx, sy = cx + rw / 2 + 9, cy - rw / 2 - 25
+    rect(sx, sy, 15, 25, "#111827", r=4)
+    a(f'<circle cx="{sx + 7.5}" cy="{sy + 7}" r="3.6" fill="#4b5563"/>')
+    a(f'<circle cx="{sx + 7.5}" cy="{sy + 17.5}" r="3.6" fill="#22c55e"/>')
+    a("</g>")
+    if ghost:
+        rect(cx - half - 4, cy - half - 4, s + 8, s + 8, "none", NET, 16, 2.5, "7 6")
 
 
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
 a("<defs>")
-for col in [C["sumo"], C["obs"], C["net"], C["rule"], C["learn"]]:
-    a(f'<marker id="ah_{col[1:]}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" '
-      f'markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{col}"/></marker>')
+a(f'<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">'
+  f'<path d="M0,0 L10,5 L0,10 z" fill="{NET}"/></marker>')
+for k, c in ACC.items():
+    pass
+a('<marker id="ahs" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">'
+  '<path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>')
 a("</defs>")
-a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
+a(f'<rect width="{W}" height="{H}" fill="#fff"/>')
 
 # 제목
-text(40, 62, "12개 교차로가 신경망 하나를 함께 쓰는 PPO 신호 제어", 40, C["ink"], 800)
-text(40, 100, "SUMO 시뮬레이션 · AI Hub 교통량 기준", 22, C["sub"])
+text(40, 60, "12개 교차로가 함께 쓰는 공유 PPO 신호 제어", 40, INK, 800)
+text(40, 98, "SUMO 시뮬레이션 · AI Hub 교통량 기준", 21, SUB)
 
-TOP, BOT = 140, 660
+# 큰 상자 ------------------------------------------------------------------
+BX, BY, BW, BH = 40, 128, 1720, 640
+rect(BX, BY, BW, BH, NET_BG, NET, 22, 4)
+a(f'<path d="M{BX},{BY + 70} V{BY + 22} Q{BX},{BY} {BX + 22},{BY} H{BX + BW - 22} '
+  f'Q{BX + BW},{BY} {BX + BW},{BY + 22} V{BY + 70} Z" fill="{NET}"/>')
+text(BX + 30, BY + 47, "공유 PPO 신경망 1개", 30, "#fff", 800)
+text(BX + 330, BY + 46, "12개 교차로가 같은 신경망으로 각자 다음 녹색을 고른다 · 실제 운영 때는 학습 없이 이 신경망만 사용",
+     19, "#dbe5ff")
 
-# ① SUMO --------------------------------------------------------------
-x0, w0 = 40, 400
-box(x0, TOP, w0, BOT - TOP, C["sumo_bg"], C["sumo"])
-badge(x0 + 34, TOP + 38, "1", C["sumo"])
-text(x0 + 64, TOP + 46, "SUMO 시뮬레이션", 28, C["sumo"], 800)
-text(x0 + 30, TOP + 86, "AI Hub 실제 교통량으로 차를 만들고", 19, C["sub"])
-text(x0 + 30, TOP + 112, "12개 교차로를 동시에 운영", 19, C["sub"])
-# 도로망 그림: 4 x 3 교차로
-gx, gy, dx, dy = x0 + 75, TOP + 170, 85, 95
-for r in range(3):
-    a(f'<line x1="{gx - 40}" y1="{gy + r * dy}" x2="{gx + 3 * dx + 40}" y2="{gy + r * dy}" '
-      f'stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>')
-for c in range(4):
-    a(f'<line x1="{gx + c * dx}" y1="{gy - 40}" x2="{gx + c * dx}" y2="{gy + 2 * dy + 40}" '
-      f'stroke="#c3ccd6" stroke-width="10" stroke-linecap="round"/>')
-# 새 교차로
-nx, ny = gx + 3 * dx + 70, gy + 2 * dy + 75
-a(f'<line x1="{gx + 3 * dx}" y1="{gy + 2 * dy}" x2="{nx}" y2="{ny}" stroke="#c3ccd6" '
-  f'stroke-width="8" stroke-dasharray="4 10" stroke-linecap="round"/>')
-a(f'<circle cx="{nx}" cy="{ny}" r="17" fill="#fff" stroke="{C["sumo"]}" stroke-width="2.5" stroke-dasharray="5 4"/>')
-text(nx - 25, ny + 48, "새 교차로", 18, C["sumo"], 700, "end")
+PT, PB = BY + 92, BY + 470   # 위쪽 판 세로 범위
+# ① 입력
+x, w = BX + 26, 520
+rect(x, PT, w, PB - PT, "#fff", "#c9d5ee", 14, 1.5)
+heading(x + 18, PT + 42, "1", "입력 · 교차로마다 같은 항목", ACC["in"])
+yy = PT + 84
+text(x + 22, yy, "교차로 상태 68칸", 20, ACC["in"], 800)
+rows = ["진입로 4개 × 12칸: 좌·직·우별 차 수와 멈춘 차,",
+        "    정지선까지 거리, 진입 대기, 오래 기다린 차",
+        "녹색 후보 4개 × 3칸",
+        "지금 녹색 경과 시간 · 최소 녹색 충족 여부",
+        "진입로별 보행 여유 · 시각"]
+for i, s in enumerate(rows):
+    if s.startswith("    "):
+        text(x + 44, yy + 34 + i * 32, s.strip(), 18)
+    else:
+        bullet(x + 30, yy + 34 + i * 32, s, ACC["in"])
+yy2 = yy + 34 + len(rows) * 32 + 14
+text(x + 22, yy2, "+ 교차로 구분 12칸 = 80칸", 20, ACC["in"], 800)
+text(x + 22, yy2 + 32, "모든 칸은 고정 평균·표준편차로 표준화", 17, SUB)
 
-k = 0
-for r in range(3):
-    for c in range(4):
-        k += 1
-        cx, cy = gx + c * dx, gy + r * dy
-        a(f'<circle cx="{cx}" cy="{cy}" r="17" fill="{C["sumo"]}"/>')
-        text(cx, cy + 6, str(k), 16, "#fff", 700, "middle")
-text(nx, ny + 6, "+", 20, C["sumo"], 700, "middle")
-# ② 입력 --------------------------------------------------------------
-x1, w1 = 500, 380
-box(x1, TOP, w1, BOT - TOP, C["obs_bg"], C["obs"])
-badge(x1 + 34, TOP + 38, "2", C["obs"])
-text(x1 + 64, TOP + 46, "교차로마다 같은 입력", 28, C["obs"], 800)
-text(x1 + 30, TOP + 86, "각 교차로가 자기 상황을", 19, C["sub"])
-text(x1 + 30, TOP + 112, "같은 형식의 숫자 68개로 정리", 19, C["sub"])
-# 카드 겹침
-for i, off in enumerate([24, 12, 0]):
-    box(x1 + 30 + off, TOP + 150 + off, w1 - 84, 290, "#ffffff", C["obs"], 12, 2)
-cx1 = x1 + 30
-text(cx1 + 22, TOP + 190, "교차로 k의 상태 (68칸)", 21, C["obs"], 800)
-items = [
-    "방향·이동별 차 수, 멈춘 차",
-    "정지선까지 거리",
-    "진입 대기, 오래 기다린 차",
-    "지금 녹색과 경과 시간",
-    "보행 여유, 시각",
-]
-for i, s in enumerate(items):
-    yy = TOP + 236 + i * 46
-    a(f'<circle cx="{cx1 + 30}" cy="{yy - 7}" r="5" fill="{C["obs"]}"/>')
-    text(cx1 + 46, yy, s, 19)
-text(x1 + w1 / 2, BOT - 22, "모든 교차로가 같은 항목", 18, C["obs"], 700, "middle")
+# ② 신경망
+x2, w2 = x + w + 20, 560
+rect(x2, PT, w2, PB - PT, "#fff", "#c9d5ee", 14, 1.5)
+heading(x2 + 18, PT + 42, "2", "신경망 · 행위자와 평가자를 따로", ACC["nn"])
+text(x2 + 24, PT + 92, "행위자 (정책)", 20, ACC["nn"], 800)
+text(x2 + 160, PT + 92, "ReLU", 17, SUB)
+layer_row(x2 + 24, PT + 110, ["80", "64", "64", "녹색 4"], ACC["nn"], ["#fff", "#fff", "#fff", ACC["nn"]])
+text(x2 + 24, PT + 190, "허용 안 된 녹색은 가리고 소프트맥스 → 녹색별 확률", 17, INK)
+text(x2 + 24, PT + 248, "평가자 (가치)", 20, "#4338ca", 800)
+text(x2 + 160, PT + 248, "tanh", 17, SUB)
+layer_row(x2 + 24, PT + 266, ["80", "64", "64", "V(s)"], "#4338ca", ["#fff", "#fff", "#fff", "#4338ca"])
+text(x2 + 24, PT + 346, "지금 상황에서 앞으로 받을 보상의 크기를 추정", 17, INK)
 
-# ③ 공유 신경망 --------------------------------------------------------
-x2, w2 = 940, 400
-box(x2, TOP, w2, BOT - TOP, C["net_bg"], C["net"], sw=3.5)
-badge(x2 + 34, TOP + 38, "3", C["net"])
-text(x2 + 64, TOP + 46, "공유 PPO 신경망 1개", 28, C["net"], 800)
-text(x2 + 30, TOP + 86, "12곳이 같은 신경망으로 판단", 19, C["sub"])
-# 층
-layers = [
-    (x2 + 60, 6, "입력"),
-    (x2 + 150, 5, "64"),
-    (x2 + 240, 5, "64"),
-]
-ytop, ybot = TOP + 150, TOP + 385
-pos = []
-for lx, n, lab in layers:
-    ys = [ytop + (ybot - ytop) * (i + 0.5) / n for i in range(n)]
-    pos.append((lx, ys))
-# 출력: 행위자 4, 평가자 1
-ox = x2 + 330
-act_ys = [ytop + 8 + i * 42 for i in range(4)]
-cri_y = ybot - 20
-for (ax, ays), (bx, bys) in zip(pos, pos[1:]):
-    for ya in ays:
-        for yb in bys:
-            a(f'<line x1="{ax}" y1="{ya}" x2="{bx}" y2="{yb}" stroke="#9db4ec" stroke-width="1.2"/>')
-lx, lys = pos[-1]
-for ya in lys:
-    for yb in act_ys + [cri_y]:
-        a(f'<line x1="{lx}" y1="{ya}" x2="{ox}" y2="{yb}" stroke="#9db4ec" stroke-width="1.2"/>')
-for lx, ys in pos:
-    for yy in ys:
-        a(f'<circle cx="{lx}" cy="{yy}" r="11" fill="#fff" stroke="{C["net"]}" stroke-width="2.5"/>')
-for yy in act_ys:
-    a(f'<circle cx="{ox}" cy="{yy}" r="12" fill="{C["net"]}"/>')
-a(f'<circle cx="{ox}" cy="{cri_y}" r="12" fill="#fff" stroke="{C["net"]}" stroke-width="3"/>')
-for lx, n, lab in layers:
-    text(lx, ybot + 36, lab, 18, C["net"], 700, "middle")
-text(ox - 20, act_ys[0] - 22, "행위자", 18, C["net"], 800, "start")
-text(ox - 20, cri_y + 40, "평가자", 18, C["net"], 800, "start")
-text(x2 + 30, BOT - 60, "행위자: 다음 녹색 후보 4개의 점수", 18, C["ink"])
-text(x2 + 30, BOT - 28, "평가자: 지금 상황이 얼마나 좋은지", 18, C["ink"])
+# ③ 행동·안전 ④ 보상
+x3 = x2 + w2 + 20
+w3 = BX + BW - 26 - x3
+mid = PT + 222
+rect(x3, PT, w3, mid - PT - 8, "#fff", "#c9d5ee", 14, 1.5)
+heading(x3 + 18, PT + 42, "3", "행동과 안전 규칙", ACC["act"])
+for i, s in enumerate(["판단: 녹색을 끝낼 수 있고 고를 녹색이 2개 이상일 때",
+                       "행동: 허용된 녹색 중 다음 녹색 하나",
+                       "규칙이 늘 보장: 최소 녹색 · 보행 시간 · 전적색"]):
+    bullet(x3 + 30, PT + 86 + i * 38, s, ACC["act"], 17.5)
+text(x3 + 44, PT + 196, "학습 때는 확률로 뽑고, 실행 때는 가장 높은 녹색", 16.5, SUB)
+rect(x3, mid, w3, PB - mid, "#fff", "#c9d5ee", 14, 1.5)
+heading(x3 + 18, mid + 42, "4", "보상 · 교차로마다 따로", ACC["rw"])
+rect(x3 + 24, mid + 62, w3 - 48, 50, "#fff1f2", "#fecdd3", 10, 1.5)
+text(x3 + w3 / 2, mid + 95, "r = −(시간 손실 증가 + 진입 대기 차) ÷ 1,000", 19, ACC["rw"], 800, "middle")
+text(x3 + 24, mid + 140, "1초마다 그 교차로 구간에서 계산, 지연이 줄수록 큼", 16.5, SUB)
 
-# ④ 안전 규칙 + 신호 ------------------------------------------------------
-x3, w3 = 1400, 360
-box(x3, TOP, w3, BOT - TOP, C["rule_bg"], C["rule"])
-badge(x3 + 34, TOP + 38, "4", C["rule"])
-text(x3 + 64, TOP + 46, "안전 규칙 → 신호", 28, C["rule"], 800)
-text(x3 + 30, TOP + 86, "신경망은 허용된 녹색 안에서만", 19, C["sub"])
-text(x3 + 30, TOP + 112, "다음 신호를 고른다", 19, C["sub"])
-rules = [
-    ("최소 녹색 시간", "보장"),
-    ("보행자 건널 시간", "보장"),
-    ("전적색(정리 시간)", "자동 삽입"),
-]
-for i, (r1, r2) in enumerate(rules):
-    yy = TOP + 150 + i * 92
-    box(x3 + 30, yy, w3 - 60, 74, "#ffffff", C["rule"], 12, 2)
-    text(x3 + 52, yy + 33, r1, 20, C["ink"], 700)
-    text(x3 + 52, yy + 60, r2, 17, C["sub"])
-# 신호등 아이콘
-sx, sy = x3 + w3 / 2, TOP + 418
-box(sx - 92, sy, 184, 56, C["ink"], C["ink"], 28, 0)
-for i, col in enumerate(["#4b5563", "#4b5563", "#22c55e"]):
-    a(f'<circle cx="{sx - 54 + i * 54}" cy="{sy + 28}" r="17" fill="{col}"/>')
-text(x3 + w3 / 2, BOT - 16, "다음 녹색 켜기", 21, C["rule"], 800, "middle")
+# ⑤ PPO 학습 띠
+LT, LB = PB + 16, BY + BH - 22
+rect(BX + 26, LT, BW - 52, LB - LT, "#fff", "#bfe3c8", 14, 1.5)
+heading(BX + 44, LT + 42, "5", "PPO 학습 · 시뮬레이션 안에서만", ACC["lr"])
+chips = ["빈 신경망에서 시작", "12곳 판단을 한 묶음으로", "8판마다 갱신", "10에포크 · 배치 64",
+         "학습률 3×10⁻⁴", "클리핑 0.2", "γ 0.99 · λ 0.95", "1,500판 학습"]
+cx0, cy0 = BX + 50, LT + 62
+xx = cx0
+for c in chips:
+    cw = 30 + len(c) * 14.2
+    if xx + cw > BX + BW - 40:
+        break
+    rect(xx, cy0, cw, 40, "#eaf6ec", "#86c79a", 20, 1.5)
+    text(xx + cw / 2, cy0 + 27, c, 17, "#14532d", 700, "middle")
+    xx += cw + 12
 
-# 주 흐름 화살표 ---------------------------------------------------------
-my = TOP + 300
-arrow(f"M{x0 + w0 + 4},{my} L{x1 - 12},{my}", C["sumo"])
-text((x0 + w0 + x1) / 2, my - 16, "상태", 18, C["sumo"], 700, "middle")
-arrow(f"M{x1 + w1 + 4},{my} L{x2 - 12},{my}", C["obs"])
-text((x1 + w1 + x2) / 2, my - 16, "68칸", 18, C["obs"], 700, "middle")
-arrow(f"M{x2 + w2 + 4},{my} L{x3 - 12},{my}", C["net"])
-text((x2 + w2 + x3) / 2, my - 16, "선택", 18, C["net"], 700, "middle")
-# 되돌아가기
-ry = BOT + 40
-arrow(f"M{x3 + w3 / 2},{BOT + 4} L{x3 + w3 / 2},{ry} L{x0 + w0 / 2},{ry} L{x0 + w0 / 2},{BOT + 14}", C["rule"], 4.5)
-box(820, ry - 22, 420, 44, "#ffffff", "#ffffff", 8, 0)
-text(1030, ry + 8, "신호가 바뀌면 차 흐름이 바뀌고, 다시 ①로", 19, C["rule"], 700, "middle")
+# 화살표와 교차로 ------------------------------------------------------------
+N = 13
+left, right = BX + 70, BX + BW - 70
+pitch = (right - left) / (N - 1)
+IY = 920                      # 교차로 중심
+for i in range(N):
+    cx = left + i * pitch
+    ghost = i == N - 1
+    arrow(cx, BY + BH + 4, cx, IY - 70, NET, 4.5, "3 9" if ghost else None)
+    intersection(cx, IY, 112, ghost)
+    if ghost:
+        text(cx, IY + 86, "+ 새 교차로", 18, NET, 800, "middle")
+    else:
+        text(cx, IY + 86, f"교차로 {i + 1}", 18, INK, 700, "middle")
 
-# 학습 띠 ---------------------------------------------------------------
-LT = 760
-box(40, LT, 1720, 250, C["learn_bg"], C["learn"], dash="10 7")
-text(70, LT + 46, "학습 (시뮬레이션 안에서만)", 28, C["learn"], 800)
-text(70, LT + 80, "실제 운영 때는 학습 없이 ③ 신경망만 사용", 19, C["sub"])
-steps = [
-    ("보상", ["교차로마다 자기 지연이", "줄면 +, 늘면 −"]),
-    ("경험 모으기", ["12곳의 판단을", "한 묶음으로 (8판마다)"]),
-    ("PPO 갱신", ["행위자·평가자를", "조금씩 함께 고침"]),
-]
-bx, bw, by, bh, gap = 520, 300, LT + 32, 150, 70
-for i, (t, lines) in enumerate(steps):
-    xx = bx + i * (bw + gap)
-    box(xx, by, bw, bh, "#ffffff", C["learn"], 14, 2.5)
-    text(xx + bw / 2, by + 44, t, 24, C["learn"], 800, "middle")
-    for j, s in enumerate(lines):
-        text(xx + bw / 2, by + 86 + j * 30, s, 19, C["ink"], 400, "middle")
-    if i < 2:
-        arrow(f"M{xx + bw + 8},{by + bh / 2} L{xx + bw + gap - 12},{by + bh / 2}", C["learn"], 4.5)
-# 학습 → 신경망
-lx_end = bx + 2 * (bw + gap) + bw
-arrow(f"M{lx_end + 8},{by + bh / 2} L{lx_end + 80},{by + bh / 2} L{lx_end + 80},{LT - 52} "
-      f"L{x2 + w2 - 60},{LT - 52} L{x2 + w2 - 60},{BOT + 12}", C["learn"], 4.5, dash="2 10")
-# 보상 근거
-text(70, LT + 150, "보상 = −(그 교차로 구간의", 18, C["ink"])
-text(70, LT + 178, "시간 손실 증가 + 진입 대기 차)", 18, C["ink"])
-text(70, LT + 214, "같은 규칙을 12곳 모두에 적용", 18, C["learn"], 700)
+text(W / 2, BY + BH + 46, "", 1)
+text(W / 2, IY + 128, "같은 신경망이 12곳의 신호를 각각 결정한다 · 새 교차로는 같은 입력으로 연결한 뒤 짧은 추가 학습으로 적응",
+     20, NET, 700, "middle")
 
-# 각주
-text(40, H - 36, "* 최종 평가 모델은 68칸에 교차로 구분 12칸을 더해 사용했다. 새 교차로 시험은 구분 칸 없이 같은 68칸으로 붙였다.",
-     17, C["sub"])
-text(40, H - 10, "* 결과는 모두 SUMO 시뮬레이션 기준이며 실제 도로 성능을 뜻하지 않는다.", 17, C["sub"])
+text(40, H - 34, "* 새 교차로 시험은 교차로 구분 칸 없이 상태 68칸만 입력으로 썼다. 교차로 그림은 개념도이며 실제 배치와 다르다.", 16.5, SUB)
+text(40, H - 10, "* 결과는 모두 SUMO 시뮬레이션 기준이며 실제 도로 성능을 뜻하지 않는다.", 16.5, SUB)
 
 a("</svg>")
 open(sys.argv[1], "w", encoding="utf-8").write("\n".join(out))
