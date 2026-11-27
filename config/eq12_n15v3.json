@@ -1,0 +1,1602 @@
+{
+ "experiment": "EQ12N15_V3",
+ "prereg": "results/explore/eq12_20261118/사전등록.md 17절(추가 탐색, 15곳 지도 고친 판 V3)",
+ "base": "EQ12N13 V2 15곳 지도(config/eq12_n13_v2.json)",
+ "base_config_sha256": "196ecdf404ba81e7c64da0d20c73ecf30f7e570521ee8f939f5ead987568f298",
+ "net_sha256": "c458fb3721dddad30b86163d6bf5f6e57382545a0c5e85947651de3bfebc530c",
+ "new": [
+  "204817",
+  "203037",
+  "cluster_634204_634264"
+ ],
+ "rules": {
+  "anchor_min_s": 10,
+  "max_main_s": 120,
+  "drop_turn_twins": true,
+  "keep_side_vehicles": true,
+  "dates": [
+   "20220810",
+   "20220811",
+   "20220812",
+   "20220813",
+   "20220814",
+   "20220819",
+   "20220820",
+   "20220821",
+   "20220822",
+   "20220823",
+   "20220906",
+   "20220907",
+   "20220909",
+   "20220910",
+   "20220911",
+   "20220926",
+   "20220928",
+   "20221028",
+   "20221030"
+  ]
+ },
+ "places": {
+  "204817": {
+   "upstream": [
+    {
+     "main_in": "477604739_02_01",
+     "neighbor": null,
+     "path": [
+      "477604739_01_01",
+      "477604739_02_01"
+     ],
+     "length_m": 52.4,
+     "travel_s": 3.77,
+     "why": "지도 끝(출발 도로)"
+    },
+    {
+     "main_in": "477706926_02_01",
+     "neighbor": "204820",
+     "path": [
+      "477706883_02",
+      "477706883_0201_02",
+      "477706883_01_02",
+      "477706926_0101_01",
+      "477706926_0102_01",
+      "477706926_02_01"
+     ],
+     "length_m": 101.8,
+     "travel_s": 7.33
+    }
+   ],
+   "neighbor": "204820",
+   "neighbor_rule": "이웃이 하나",
+   "neighbor_flows": null,
+   "exit_edge": "477706883_02",
+   "path": [
+    "477706883_02",
+    "477706883_0201_02",
+    "477706883_01_02",
+    "477706926_0101_01",
+    "477706926_0102_01",
+    "477706926_02_01"
+   ],
+   "length_m": 101.8,
+   "travel_s": 7.33,
+   "delta_s": 7,
+   "feed_links": [
+    1,
+    2,
+    10,
+    16
+   ],
+   "min_cycle_s": 111,
+   "fixed_part_s": 96,
+   "rules": {
+    "greens": [
+     "gGGrrgrrgGGrrgrr",
+     "grrGGgrrgrrGGgrr",
+     "grrrrgrrgrrrrgGG",
+     "grrrrgGGgrrrrgrr"
+    ],
+    "legs": {
+     "leg079": {
+      "in": [
+       "477706926_02_01"
+      ],
+      "out": [
+       "477706926_02_02"
+      ],
+      "bearing": 79.4
+     },
+     "leg169": {
+      "in": [
+       "477703393_01"
+      ],
+      "out": [
+       "477703393_02"
+      ],
+      "bearing": 169.3
+     },
+     "leg260": {
+      "in": [
+       "477604739_02_01"
+      ],
+      "out": [
+       "477604739_02_02"
+      ],
+      "bearing": 260.1
+     },
+     "leg349": {
+      "in": [
+       "477703597_02"
+      ],
+      "out": [
+       "477703597_01"
+      ],
+      "bearing": 349.0
+     }
+    },
+    "crossing_length_m": {
+     "leg079": 16.0,
+     "leg169": 6.4,
+     "leg260": 16.0,
+     "leg349": 6.4
+    },
+    "serving": {
+     "leg079": [
+      3
+     ],
+     "leg169": [
+      0
+     ],
+     "leg260": [
+      2
+     ],
+     "leg349": [
+      0
+     ]
+    },
+    "crosswalks": {
+     "leg169+leg349": {
+      "legs": [
+       "leg169",
+       "leg349"
+      ],
+      "phases": [
+       0
+      ],
+      "length_m": 6.4,
+      "p99_s": 96.0,
+      "max_wait_s": 100,
+      "n": 9239,
+      "max_s": 96
+     },
+     "leg260": {
+      "legs": [
+       "leg260"
+      ],
+      "phases": [
+       2
+      ],
+      "length_m": 16.0,
+      "p99_s": 178.0,
+      "max_wait_s": 180,
+      "n": 9220,
+      "max_s": 194
+     },
+     "leg079": {
+      "legs": [
+       "leg079"
+      ],
+      "phases": [
+       3
+      ],
+      "length_m": 16.0,
+      "p99_s": 178.0,
+      "max_wait_s": 180,
+      "n": 9220,
+      "max_s": 194
+     }
+    },
+    "unserved_legs": [],
+    "phase_min_s": [
+     15,
+     15,
+     23,
+     23
+    ],
+    "actual_green_s": [
+     {
+      "n": 9220,
+      "p10_s": 63.0,
+      "median_s": 84.0,
+      "p90_s": 104.0,
+      "min_s": 15,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 9239,
+      "p10_s": 15.0,
+      "median_s": 15.0,
+      "p90_s": 15.0,
+      "min_s": 15,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 9239,
+      "p10_s": 23.0,
+      "median_s": 23.0,
+      "p90_s": 23.0,
+      "min_s": 23,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 9239,
+      "p10_s": 23.0,
+      "median_s": 23.0,
+      "p90_s": 23.0,
+      "min_s": 23,
+      "below_rule_min": 0.0
+     }
+    ],
+    "actual_transitions": {
+     "0>1": 9239,
+     "1>2": 9239,
+     "2>3": 9239,
+     "3>0": 9239
+    },
+    "intergreen": {
+     "0>1": {
+      "ending_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "starting_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.41,
+       "ending": 2,
+       "starting": 12,
+       "ending_dir": "s",
+       "starting_dir": "t",
+       "exit_m": 14.6,
+       "enter_m": 1.2
+      }
+     },
+     "0>2": {
+      "ending_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "starting_links": [
+       14,
+       15
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.03,
+       "ending": 1,
+       "starting": 14,
+       "ending_dir": "s",
+       "starting_dir": "s",
+       "exit_m": 11.2,
+       "enter_m": 3.2
+      }
+     },
+     "0>3": {
+      "ending_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "starting_links": [
+       6,
+       7
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.03,
+       "ending": 9,
+       "starting": 6,
+       "ending_dir": "s",
+       "starting_dir": "s",
+       "exit_m": 11.2,
+       "enter_m": 3.2
+      }
+     },
+     "1>0": {
+      "ending_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "starting_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.34,
+       "ending": 3,
+       "starting": 9,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.8,
+       "enter_m": 3.8
+      }
+     },
+     "1>2": {
+      "ending_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "starting_links": [
+       14,
+       15
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.16,
+       "ending": 11,
+       "starting": 15,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 13.2,
+       "enter_m": 3.8
+      }
+     },
+     "1>3": {
+      "ending_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "starting_links": [
+       6,
+       7
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.12,
+       "ending": 3,
+       "starting": 7,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 13.0,
+       "enter_m": 3.8
+      }
+     },
+     "2>0": {
+      "ending_links": [
+       14,
+       15
+      ],
+      "starting_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.78,
+       "ending": 15,
+       "starting": 10,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 19.6,
+       "enter_m": 8.2
+      }
+     },
+     "2>1": {
+      "ending_links": [
+       14,
+       15
+      ],
+      "starting_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "all_red_s": 6,
+      "worst": {
+       "need_s": 5.32,
+       "ending": 15,
+       "starting": 4,
+       "ending_dir": "l",
+       "starting_dir": "t",
+       "exit_m": 19.6,
+       "enter_m": 1.0
+      }
+     },
+     "2>3": {
+      "ending_links": [
+       14,
+       15
+      ],
+      "starting_links": [
+       6,
+       7
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.29,
+       "ending": 15,
+       "starting": 6,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 16.2,
+       "enter_m": 8.2
+      }
+     },
+     "3>0": {
+      "ending_links": [
+       6,
+       7
+      ],
+      "starting_links": [
+       9,
+       10,
+       1,
+       2
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.79,
+       "ending": 7,
+       "starting": 2,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 19.8,
+       "enter_m": 8.2
+      }
+     },
+     "3>1": {
+      "ending_links": [
+       6,
+       7
+      ],
+      "starting_links": [
+       11,
+       12,
+       3,
+       4
+      ],
+      "all_red_s": 6,
+      "worst": {
+       "need_s": 5.34,
+       "ending": 7,
+       "starting": 12,
+       "ending_dir": "l",
+       "starting_dir": "t",
+       "exit_m": 19.8,
+       "enter_m": 1.0
+      }
+     },
+     "3>2": {
+      "ending_links": [
+       6,
+       7
+      ],
+      "starting_links": [
+       14,
+       15
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.29,
+       "ending": 7,
+       "starting": 14,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 16.2,
+       "enter_m": 8.2
+      }
+     }
+    },
+    "source": "EQ12N15 V3 연동 계획(19일)에서 계산; 정의는 eq12_rules와 같음(녹색·다리·횡단보도 열어 주는 녹색은 V2 그대로)"
+   },
+   "seconds_sha256": {
+    "20220810": "3633c0504b8595224e7d7bd07b2d448bca38321361ef06075ac76bc54faddcbf",
+    "20220811": "07fbf802143dfa895657dc15781c2c65c62c4b39f007e88c57fc8f422c32cdb4",
+    "20220812": "ba5e81600fe8b84baae132e1e57f3fac4cc79078952bd3c66eb94580d06487fd",
+    "20220813": "0b06408354923d2ae59d2e05c1252769829c5245eff0b02e0de7484c069b8021",
+    "20220814": "37657217fe6b2c4caee9c399a5229d720b649176172f2e185a02ffb30c07527a",
+    "20220819": "f2a72054cc67f3cafb7e4e6f1d4a6723887ecbc8db38a7b404ae59a440ecc0d9",
+    "20220820": "40bbe00e8a9d6452c7cd9fe882f93e39f267c5dd3ea2d646ab17e8e37f09ddd6",
+    "20220821": "ade819c700c07851203a882e87645acfc7dae383d272124899401b1660920227",
+    "20220822": "08a694963837ca955c605028259ad3edb0a811b107ba99f31e4d1d1842af7da4",
+    "20220823": "16e870595cb670286cf2b00243c8b256482d19820673716ccb226d0e835d599f",
+    "20220906": "8c0a7d930c25cec50ec3ef04744b8c0889f877b415b11c9e3a6f2c4738d168d5",
+    "20220907": "145b78829e64f1b226fbe0e479f49b0fc8d0843851d765a6d805d34547e83535",
+    "20220909": "a1e40170faded26e565b4f0d67a4e06f3f4402a96a0a753bf7f06d5643ec2b45",
+    "20220910": "17476532d5c50088acc8b9dae4bb3a3468c7ebe57ffc3d73b91196883bbc5c36",
+    "20220911": "dbe3688a291897e5e7d58c1473c081471b46373f2ee0cf8a1ac33f68971c4c80",
+    "20220926": "6430f953162ae2b0377075c2fe4300c35463b9bb56a26158cf2b224b53509548",
+    "20220928": "e9fec100dd2bad5b09943ce097f6465dff6b60c0440b8e4fc83f484003ce9dd9",
+    "20221028": "62581f8d4fedab04ec7ee9ddf9ef6b2d7fdea1d149c0ef3594e6b32bb68c1faf",
+    "20221030": "26bfb8924ad4cd897326e947904261fbc633299aee39dfaa1fc64c0df784382e"
+   },
+   "cycle_s": {
+    "median": 180.0,
+    "p05": 159,
+    "p95": 201,
+    "n": 9220
+   },
+   "v2_crosswalk_max_wait_s": {
+    "leg169+leg349": 100,
+    "leg260": 120,
+    "leg079": 120
+   }
+  },
+  "203037": {
+   "upstream": [
+    {
+     "main_in": "477649559_01",
+     "neighbor": "201301",
+     "path": [
+      "477649559_01"
+     ],
+     "length_m": 128.9,
+     "travel_s": 9.28
+    },
+    {
+     "main_in": "477649560_02",
+     "neighbor": "cluster_634204_634264",
+     "path": [
+      "477649560_02"
+     ],
+     "length_m": 128.0,
+     "travel_s": 9.22
+    }
+   ],
+   "neighbor": "201301",
+   "neighbor_rule": "이웃이 하나",
+   "neighbor_flows": null,
+   "exit_edge": "477649559_01",
+   "path": [
+    "477649559_01"
+   ],
+   "length_m": 128.9,
+   "travel_s": 9.28,
+   "delta_s": 9,
+   "feed_links": [
+    0,
+    5,
+    6,
+    12
+   ],
+   "min_cycle_s": 103,
+   "fixed_part_s": 88,
+   "rules": {
+    "greens": [
+     "grrgGGrgrrgGGr",
+     "grrgrrGgrrgrrG",
+     "gGGgrrrgrrgrrr",
+     "grrgrrrgGGgrrr"
+    ],
+    "legs": {
+     "leg079": {
+      "in": [
+       "477649555_01"
+      ],
+      "out": [
+       "477649555_02"
+      ],
+      "bearing": 79.2
+     },
+     "leg169": {
+      "in": [
+       "477649560_02"
+      ],
+      "out": [
+       "477649560_01"
+      ],
+      "bearing": 169.3
+     },
+     "leg260": {
+      "in": [
+       "477649557_01"
+      ],
+      "out": [
+       "477649557_02"
+      ],
+      "bearing": 259.8
+     },
+     "leg350": {
+      "in": [
+       "477649559_01"
+      ],
+      "out": [
+       "477649559_02"
+      ],
+      "bearing": 349.7
+     }
+    },
+    "crossing_length_m": {
+     "leg079": 6.4,
+     "leg169": 12.8,
+     "leg260": 6.4,
+     "leg350": 12.8
+    },
+    "serving": {
+     "leg079": [
+      0
+     ],
+     "leg169": [
+      2
+     ],
+     "leg260": [
+      0
+     ],
+     "leg350": [
+      3
+     ]
+    },
+    "crosswalks": {
+     "leg079+leg260": {
+      "legs": [
+       "leg079",
+       "leg260"
+      ],
+      "phases": [
+       0
+      ],
+      "length_m": 6.4,
+      "p99_s": 88.0,
+      "max_wait_s": 90,
+      "n": 12059,
+      "max_s": 88
+     },
+     "leg169": {
+      "legs": [
+       "leg169"
+      ],
+      "phases": [
+       2
+      ],
+      "length_m": 12.8,
+      "p99_s": 131.0,
+      "max_wait_s": 135,
+      "n": 12040,
+      "max_s": 180
+     },
+     "leg350": {
+      "legs": [
+       "leg350"
+      ],
+      "phases": [
+       3
+      ],
+      "length_m": 12.8,
+      "p99_s": 131.0,
+      "max_wait_s": 135,
+      "n": 12040,
+      "max_s": 180
+     }
+    },
+    "unserved_legs": [],
+    "phase_min_s": [
+     15,
+     15,
+     20,
+     20
+    ],
+    "actual_green_s": [
+     {
+      "n": 12040,
+      "p10_s": 32.0,
+      "median_s": 52.0,
+      "p90_s": 62.0,
+      "min_s": 15,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 12059,
+      "p10_s": 15.0,
+      "median_s": 15.0,
+      "p90_s": 15.0,
+      "min_s": 15,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 12059,
+      "p10_s": 20.0,
+      "median_s": 20.0,
+      "p90_s": 20.0,
+      "min_s": 20,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 12059,
+      "p10_s": 20.0,
+      "median_s": 20.0,
+      "p90_s": 20.0,
+      "min_s": 20,
+      "below_rule_min": 0.0
+     }
+    ],
+    "actual_transitions": {
+     "0>1": 12059,
+     "1>2": 12059,
+     "2>3": 12059,
+     "3>0": 12059
+    },
+    "intergreen": {
+     "0>1": {
+      "ending_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "starting_links": [
+       6,
+       13
+      ],
+      "all_red_s": 3,
+      "worst": {
+       "need_s": 2.9,
+       "ending": 5,
+       "starting": 13,
+       "ending_dir": "s",
+       "starting_dir": "l",
+       "exit_m": 11.5,
+       "enter_m": 3.8
+      }
+     },
+     "0>2": {
+      "ending_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "starting_links": [
+       1,
+       2
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.03,
+       "ending": 4,
+       "starting": 1,
+       "ending_dir": "s",
+       "starting_dir": "s",
+       "exit_m": 11.2,
+       "enter_m": 3.2
+      }
+     },
+     "0>3": {
+      "ending_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "starting_links": [
+       8,
+       9
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.03,
+       "ending": 11,
+       "starting": 8,
+       "ending_dir": "s",
+       "starting_dir": "s",
+       "exit_m": 11.2,
+       "enter_m": 3.2
+      }
+     },
+     "1>0": {
+      "ending_links": [
+       6,
+       13
+      ],
+      "starting_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.34,
+       "ending": 13,
+       "starting": 4,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.8,
+       "enter_m": 3.8
+      }
+     },
+     "1>2": {
+      "ending_links": [
+       6,
+       13
+      ],
+      "starting_links": [
+       1,
+       2
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.22,
+       "ending": 13,
+       "starting": 2,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 13.5,
+       "enter_m": 3.5
+      }
+     },
+     "1>3": {
+      "ending_links": [
+       6,
+       13
+      ],
+      "starting_links": [
+       8,
+       9
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.22,
+       "ending": 6,
+       "starting": 9,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 13.5,
+       "enter_m": 3.5
+      }
+     },
+     "2>0": {
+      "ending_links": [
+       1,
+       2
+      ],
+      "starting_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.43,
+       "ending": 2,
+       "starting": 12,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 16.9,
+       "enter_m": 7.8
+      }
+     },
+     "2>1": {
+      "ending_links": [
+       1,
+       2
+      ],
+      "starting_links": [
+       6,
+       13
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.65,
+       "ending": 2,
+       "starting": 6,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 15.0,
+       "enter_m": 1.8
+      }
+     },
+     "2>3": {
+      "ending_links": [
+       1,
+       2
+      ],
+      "starting_links": [
+       8,
+       9
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.94,
+       "ending": 2,
+       "starting": 8,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.5,
+       "enter_m": 7.8
+      }
+     },
+     "3>0": {
+      "ending_links": [
+       8,
+       9
+      ],
+      "starting_links": [
+       4,
+       5,
+       11,
+       12
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.43,
+       "ending": 9,
+       "starting": 5,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 16.9,
+       "enter_m": 7.8
+      }
+     },
+     "3>1": {
+      "ending_links": [
+       8,
+       9
+      ],
+      "starting_links": [
+       6,
+       13
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.65,
+       "ending": 9,
+       "starting": 13,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 15.0,
+       "enter_m": 1.8
+      }
+     },
+     "3>2": {
+      "ending_links": [
+       8,
+       9
+      ],
+      "starting_links": [
+       1,
+       2
+      ],
+      "all_red_s": 4,
+      "worst": {
+       "need_s": 3.92,
+       "ending": 9,
+       "starting": 1,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.5,
+       "enter_m": 8.0
+      }
+     }
+    },
+    "source": "EQ12N15 V3 연동 계획(19일)에서 계산; 정의는 eq12_rules와 같음(녹색·다리·횡단보도 열어 주는 녹색은 V2 그대로)"
+   },
+   "seconds_sha256": {
+    "20220810": "8ef7535cfffb3da8e450d64f8349f3c1eccf67c031cc9e1e304a4da2966ac9ff",
+    "20220811": "9c85f3e65158abc5774000fe9b86143768cce2177b299eec3d18a7985685182a",
+    "20220812": "ec9adc8a7ba1d0f9d4633067df84ea6ffaa2a14b4804f319b2628756b41ecbb9",
+    "20220813": "7d3a680ece7b1dafb5fb0d973947ba5c3e9b7c9f3a991b1ea82d916df143dbe4",
+    "20220814": "67099a3902bc99e7b371199b0619342d64d03da634cfb9f39d02fab3ff2db933",
+    "20220819": "50665983c9efe0511b954ab3a823f8cbedb1b3150789d8d074dc9ed0c146de09",
+    "20220820": "4de9e56d14c8cb667b753cf5771a21f25c3f8ff040a9b5d4c8e18f06a54af6f2",
+    "20220821": "f8e329c8096d1ad427f4ee84508645bd46c02f0441adcc769091854a76fd6336",
+    "20220822": "0af36b83658b5a8c640f039746242adab057500dca1b36cf89ac8aa7f94ea2d2",
+    "20220823": "5844ab489c67511b84bc26ff5c46a3709aae67301e611834b75f942141cd4648",
+    "20220906": "d27327a0b49f95ac7cb7c13b95989bb9bd77d89db7a9042faffecc2b08042384",
+    "20220907": "48f833e48afce60e53af68f37b708ef115c65d0d525519d7f847ea5985cf6677",
+    "20220909": "74ff15cf51ccaf48f5c885d777ffe107860b38d7308dd483f127bc8718ae2a59",
+    "20220910": "29187b671cef6ef16bfe062600eab16a0917cf6f136c5bfbfaef75cc4f3ac475",
+    "20220911": "d9f0b96a6183248658bf57ce0ae3e593c71af0df08649fce460c5f1b864d1a53",
+    "20220926": "239d317af5e34ca652c61379c91e9e7b7c8a98ba3d28235d97b6fa99f0b46e3b",
+    "20220928": "f4fb60fa81f627f69247708e2279f2e82d278e96f1aef7870f0834ef29a4ada8",
+    "20221028": "8ae2b6faa6f5f8ea05a16e214acc8b40e7c8b1298b57892e3557664e16df6a13",
+    "20221030": "380c49b5329ad743f2d9b15b6eee1475ef177a2f7caf57cc0b1c2e9d54b5a315"
+   },
+   "cycle_s": {
+    "median": 140.0,
+    "p05": 119,
+    "p95": 151,
+    "n": 12040
+   },
+   "v2_crosswalk_max_wait_s": {
+    "leg079+leg260": 90,
+    "leg169": 85,
+    "leg350": 85
+   }
+  },
+  "cluster_634204_634264": {
+   "upstream": [
+    {
+     "main_in": "477649545_01",
+     "neighbor": "201305",
+     "path": [
+      "477649545_01"
+     ],
+     "length_m": 125.6,
+     "travel_s": 9.04
+    },
+    {
+     "main_in": "477649560_01",
+     "neighbor": "203037",
+     "path": [
+      "477649560_01"
+     ],
+     "length_m": 128.0,
+     "travel_s": 9.22
+    }
+   ],
+   "neighbor": "201305",
+   "neighbor_rule": "이웃이 하나",
+   "neighbor_flows": null,
+   "exit_edge": "477649545_01",
+   "path": [
+    "477649545_01"
+   ],
+   "length_m": 125.6,
+   "travel_s": 9.04,
+   "delta_s": 9,
+   "feed_links": [
+    6,
+    12,
+    21
+   ],
+   "min_cycle_s": 112,
+   "fixed_part_s": 95,
+   "rules": {
+    "greens": [
+     "ggrrgGGrggrrrgGGr",
+     "ggrrgrrGggrrrgrrG",
+     "ggGGgrrrggrrrgrrr",
+     "ggrrgrrrggGGGgrrr"
+    ],
+    "legs": {
+     "leg080": {
+      "in": [
+       "477672544_02"
+      ],
+      "out": [
+       "477672544_01"
+      ],
+      "bearing": 79.8
+     },
+     "leg169": {
+      "in": [
+       "477649545_01"
+      ],
+      "out": [
+       "477649545_02"
+      ],
+      "bearing": 169.2
+     },
+     "leg261": {
+      "in": [
+       "477672552_02"
+      ],
+      "out": [
+       "477672552_01"
+      ],
+      "bearing": 260.9
+     },
+     "leg349": {
+      "in": [
+       "477649560_01"
+      ],
+      "out": [
+       "477649560_02"
+      ],
+      "bearing": 349.3
+     }
+    },
+    "crossing_length_m": {
+     "leg080": 9.6,
+     "leg169": 12.8,
+     "leg261": 6.4,
+     "leg349": 12.8
+    },
+    "serving": {
+     "leg080": [
+      0
+     ],
+     "leg169": [
+      2
+     ],
+     "leg261": [
+      0
+     ],
+     "leg349": [
+      3
+     ]
+    },
+    "crosswalks": {
+     "leg080+leg261": {
+      "legs": [
+       "leg080",
+       "leg261"
+      ],
+      "phases": [
+       0
+      ],
+      "length_m": 9.6,
+      "p99_s": 95.0,
+      "max_wait_s": 95,
+      "n": 8324,
+      "max_s": 95
+     },
+     "leg169": {
+      "legs": [
+       "leg169"
+      ],
+      "phases": [
+       2
+      ],
+      "length_m": 12.8,
+      "p99_s": 188.0,
+      "max_wait_s": 190,
+      "n": 8305,
+      "max_s": 199
+     },
+     "leg349": {
+      "legs": [
+       "leg349"
+      ],
+      "phases": [
+       3
+      ],
+      "length_m": 12.8,
+      "p99_s": 188.0,
+      "max_wait_s": 190,
+      "n": 8305,
+      "max_s": 199
+     }
+    },
+    "unserved_legs": [],
+    "phase_min_s": [
+     17,
+     15,
+     20,
+     20
+    ],
+    "actual_green_s": [
+     {
+      "n": 8305,
+      "p10_s": 90.0,
+      "median_s": 110.0,
+      "p90_s": 111.0,
+      "min_s": 17,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 8324,
+      "p10_s": 15.0,
+      "median_s": 15.0,
+      "p90_s": 15.0,
+      "min_s": 15,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 8324,
+      "p10_s": 20.0,
+      "median_s": 20.0,
+      "p90_s": 20.0,
+      "min_s": 20,
+      "below_rule_min": 0.0
+     },
+     {
+      "n": 8324,
+      "p10_s": 20.0,
+      "median_s": 20.0,
+      "p90_s": 20.0,
+      "min_s": 20,
+      "below_rule_min": 0.0
+     }
+    ],
+    "actual_transitions": {
+     "0>1": 8324,
+     "1>2": 8324,
+     "2>3": 8324,
+     "3>0": 8324
+    },
+    "intergreen": {
+     "0>1": {
+      "ending_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "starting_links": [
+       16,
+       7
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.82,
+       "ending": 15,
+       "starting": 7,
+       "ending_dir": "s",
+       "starting_dir": "l",
+       "exit_m": 32.5,
+       "enter_m": 5.2
+      }
+     },
+     "0>2": {
+      "ending_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "starting_links": [
+       2,
+       3
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.7,
+       "ending": 15,
+       "starting": 3,
+       "ending_dir": "s",
+       "starting_dir": "l",
+       "exit_m": 37.4,
+       "enter_m": 10.2
+      }
+     },
+     "0>3": {
+      "ending_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "starting_links": [
+       10,
+       11,
+       12
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.67,
+       "ending": 6,
+       "starting": 11,
+       "ending_dir": "s",
+       "starting_dir": "l",
+       "exit_m": 37.4,
+       "enter_m": 10.5
+      }
+     },
+     "1>0": {
+      "ending_links": [
+       16,
+       7
+      ],
+      "starting_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "all_red_s": 7,
+      "worst": {
+       "need_s": 6.34,
+       "ending": 16,
+       "starting": 5,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 30.2,
+       "enter_m": 7.8
+      }
+     },
+     "1>2": {
+      "ending_links": [
+       16,
+       7
+      ],
+      "starting_links": [
+       2,
+       3
+      ],
+      "all_red_s": 8,
+      "worst": {
+       "need_s": 7.54,
+       "ending": 16,
+       "starting": 3,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 33.8,
+       "enter_m": 0.0
+      }
+     },
+     "1>3": {
+      "ending_links": [
+       16,
+       7
+      ],
+      "starting_links": [
+       10,
+       11,
+       12
+      ],
+      "all_red_s": 8,
+      "worst": {
+       "need_s": 7.68,
+       "ending": 7,
+       "starting": 12,
+       "ending_dir": "l",
+       "starting_dir": "t",
+       "exit_m": 34.8,
+       "enter_m": 0.0
+      }
+     },
+     "2>0": {
+      "ending_links": [
+       2,
+       3
+      ],
+      "starting_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.3,
+       "ending": 3,
+       "starting": 6,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.0,
+       "enter_m": 3.0
+      }
+     },
+     "2>1": {
+      "ending_links": [
+       2,
+       3
+      ],
+      "starting_links": [
+       16,
+       7
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.58,
+       "ending": 3,
+       "starting": 7,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 14.8,
+       "enter_m": 2.0
+      }
+     },
+     "2>3": {
+      "ending_links": [
+       2,
+       3
+      ],
+      "starting_links": [
+       10,
+       11,
+       12
+      ],
+      "all_red_s": 6,
+      "worst": {
+       "need_s": 5.14,
+       "ending": 2,
+       "starting": 12,
+       "ending_dir": "s",
+       "starting_dir": "t",
+       "exit_m": 29.4,
+       "enter_m": 0.0
+      }
+     },
+     "3>0": {
+      "ending_links": [
+       10,
+       11,
+       12
+      ],
+      "starting_links": [
+       14,
+       15,
+       5,
+       6
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.34,
+       "ending": 11,
+       "starting": 15,
+       "ending_dir": "l",
+       "starting_dir": "s",
+       "exit_m": 13.2,
+       "enter_m": 3.0
+      }
+     },
+     "3>1": {
+      "ending_links": [
+       10,
+       11,
+       12
+      ],
+      "starting_links": [
+       16,
+       7
+      ],
+      "all_red_s": 5,
+      "worst": {
+       "need_s": 4.58,
+       "ending": 11,
+       "starting": 16,
+       "ending_dir": "l",
+       "starting_dir": "l",
+       "exit_m": 14.8,
+       "enter_m": 2.0
+      }
+     },
+     "3>2": {
+      "ending_links": [
+       10,
+       11,
+       12
+      ],
+      "starting_links": [
+       2,
+       3
+      ],
+      "all_red_s": 6,
+      "worst": {
+       "need_s": 5.19,
+       "ending": 10,
+       "starting": 3,
+       "ending_dir": "s",
+       "starting_dir": "l",
+       "exit_m": 30.2,
+       "enter_m": 0.2
+      }
+     }
+    },
+    "source": "EQ12N15 V3 연동 계획(19일)에서 계산; 정의는 eq12_rules와 같음(녹색·다리·횡단보도 열어 주는 녹색은 V2 그대로)"
+   },
+   "seconds_sha256": {
+    "20220810": "5228e23df29df321c411a7d6d7dc08f35291f3a6c06e49650345cdcd515f6cc9",
+    "20220811": "3ef55c23770f8e30790d842831816e2064345b5dda21ab3035caa162bab0d0ca",
+    "20220812": "f1068640039ee3fafd88cce8469ec108ea18c5167fbf19cf18549719d60d6787",
+    "20220813": "3795dbbfa1d079cad13ccaef8aa962a11b8c62926ef732e517292cfa873668a6",
+    "20220814": "f76e8df21d9c38e13aaaadecd7490bd1f7a2c41d9e2da85fd45028655da0924f",
+    "20220819": "ed064ecb28f01a97402dbb368668f9e4bf2163b2049b686e2f6834dfd395cf42",
+    "20220820": "1f7720890a9013208cc6ae5f52e7439b926d344dab86d601937e265b6ca51099",
+    "20220821": "f7f94441a64e965e49fb2aef4d3aef20638caf111e0355b43783ad92afe6cd37",
+    "20220822": "4355e7e6782f3eb828ca3ea886fdb4ca5c593c3de06ac580d8d02b3f98974de8",
+    "20220823": "c3a5c80d46611707ee33433b2d9bbec4e7028ffc526acaedd6e3ac7df269845b",
+    "20220906": "5d62fe1bab5bd9192b4e1d498f6fccab2ce747868b26ecd7a3fecd6437119cb9",
+    "20220907": "e96905acd89e4f5e32e21c7726ad0c9cb0e466740d36694880157ac104e69309",
+    "20220909": "5411469b60a1dfd31a6fc4b3772419ea8a6e77edf9fe028835f5b64285a99a6a",
+    "20220910": "4f8c254b89fb2b75aec064ec62933c4d92838ef0681dc8472e7704c1a8af9858",
+    "20220911": "1f300ba6051cd5ba843acea55325b0d95799ceb8e51f197dec7523009cb77b5d",
+    "20220926": "c3c7c756fafcfbd0028e7323d542b47ed941d9b1a4e7b1c3ca2036214dbf2227",
+    "20220928": "b668e1c4e3d9468910fb0aab93a0b872c441c57682ffcb72d0f10848e0835f9d",
+    "20221028": "a98adadfa6fcf4481cb1d57aaa05a928aff7f1af33c9641da08aebf228472f79",
+    "20221030": "b6bc74848d6e994accaa13c78e607a84a1b84a397690e1220b29a75899b2f575"
+   },
+   "cycle_s": {
+    "median": 205,
+    "p05": 184,
+    "p95": 206,
+    "n": 8305
+   },
+   "v2_crosswalk_max_wait_s": {
+    "leg080+leg261": 95,
+    "leg169": 95,
+    "leg349": 95
+   }
+  }
+ },
+ "turn_twins_removed": {
+  "20220811": {
+   "204817": 1997,
+   "203037": 552,
+   "cluster_634204_634264": 605,
+   "all": 8957
+  },
+  "20220812": {
+   "204817": 2073,
+   "203037": 538,
+   "cluster_634204_634264": 621,
+   "all": 9407
+  },
+  "20220813": {
+   "204817": 2124,
+   "203037": 539,
+   "cluster_634204_634264": 546,
+   "all": 9164
+  },
+  "20220814": {
+   "204817": 1645,
+   "203037": 371,
+   "cluster_634204_634264": 416,
+   "all": 6947
+  },
+  "20220819": {
+   "204817": 2036,
+   "203037": 538,
+   "cluster_634204_634264": 571,
+   "all": 9128
+  },
+  "20220822": {
+   "204817": 1883,
+   "203037": 519,
+   "cluster_634204_634264": 616,
+   "all": 8877
+  },
+  "20220906": {
+   "204817": 2117,
+   "203037": 521,
+   "cluster_634204_634264": 613,
+   "all": 9326
+  },
+  "20220907": {
+   "204817": 2302,
+   "203037": 559,
+   "cluster_634204_634264": 599,
+   "all": 9893
+  },
+  "20220909": {
+   "204817": 1816,
+   "203037": 430,
+   "cluster_634204_634264": 485,
+   "all": 7833
+  },
+  "20220911": {
+   "204817": 1551,
+   "203037": 340,
+   "cluster_634204_634264": 419,
+   "all": 6579
+  },
+  "20220926": {
+   "204817": 1822,
+   "203037": 526,
+   "cluster_634204_634264": 573,
+   "all": 8679
+  },
+  "20220928": {
+   "204817": 1938,
+   "203037": 543,
+   "cluster_634204_634264": 655,
+   "all": 8853
+  },
+  "20221030": {
+   "204817": 1705,
+   "203037": 420,
+   "cluster_634204_634264": 478,
+   "all": 7367
+  }
+ },
+ "code_sha256": {
+  "src/eq12_new13.py": "6c614cf0e31d1b01de8f1f875bb41aef3649e158fb53f2711c84518e36f39fb5",
+  "src/eq12_common.py": "b74f31a31547331c01c3be1a715152c3e317742926604c727f48145187ac30b8",
+  "src/eq12_rules.py": "838e3a58b737f064f16ebf6525ad7a075cda938c64f3936e5289b4870dc767ef",
+  "src/network_signals.py": "259d53786cccb7bed93064ee8555139784245d59986d7dd4dcd755c6a8e7ced4"
+ }
+}
