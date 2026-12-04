@@ -45,6 +45,7 @@ from ft2.downstream import DOWNSTREAM_M, DownstreamMeter  # noqa: E402
 from ft2.features import extract_ego_graph, extract_phase_cards, phase_spec_of  # noqa: E402
 from ft2.graph import MAX_NEIGHBORS, RoadGraph, build_road_graph  # noqa: E402
 from ft2.models import ARCHS, build_actor_critic, load_eq12un_mlp_scale, param_count  # noqa: E402
+from ft2.shield import cached_clearing_edges, count_moving_clearing_vehicles  # noqa: E402
 from ft2.splits import (  # noqa: E402
     POC4_TLS,
     POC4_TRAIN_TLS,
@@ -110,11 +111,15 @@ def ft2_runtime_hooks(
     series: dict[int, np.ndarray] | None = None,
     track_tls: tuple[str, ...] = (),
     max_m: float = DOWNSTREAM_M,
+    shield_max_extra_s: int = 0,
+    pet_recorder=None,
 ):
-    """Compose DownstreamMeter (+ optional ZoneCost recording) and HeldSignal without editing eq12_*."""
+    """Compose DownstreamMeter (+ optional ZoneCost), HeldSignal, Dynamic Clearance Shield, and PET recorder."""
     orig_meter = ec.Meter
     orig_signal = ec.Signal
     track = tuple(track_tls)
+    clear_map = cached_clearing_edges() if shield_max_extra_s > 0 else {}
+    last_tls = ec.TLS[-1]
 
     class _Ft2Meter(DownstreamMeter):
         def __init__(self, lays, route_file, h0, h1, keep_records=True):
@@ -134,12 +139,33 @@ def ft2_runtime_hooks(
     class _Ft2Signal(orig_signal):
         def __init__(self, lay, handover, chooser=None, meter=None, origin_s=0.0):
             super().__init__(lay, handover, chooser=chooser, meter=meter, origin_s=origin_s)
+            self._shield_ext = 0
+            self._shield_holding = False
             sigs_registry[lay.tls] = self
 
         def tick(self, conn, t):
-            if self.lay.tls in hold_tls:
-                return
-            super().tick(conn, t)
+            if self.lay.tls not in hold_tls:
+                if shield_max_extra_s > 0 and self.switch_at is not None and t >= self.switch_at:
+                    edges = clear_map.get(self.lay.tls, {}).get((int(self.cur), int(self.target)), ())
+                    if self._shield_ext < shield_max_extra_s and count_moving_clearing_vehicles(conn, edges) > 0:
+                        conn.trafficlight.setRedYellowGreenState(self.lay.tls, self.phase_state.replace("y", "r"))
+                        self._shield_ext += 1
+                        self._shield_holding = True
+                        self.switch_at = int(t) + 1
+                        self.log["shield_ext_s"] += 1
+                        if self._shield_ext == 1:
+                            self.log["shield_triggers"] += 1
+                    elif self._shield_holding:
+                        conn.trafficlight.setRedYellowGreenState(self.lay.tls, self.lay.greens[self.target])
+                        self.cur, self.since, self.switch_at = self.target, t, None
+                        self._shield_ext = 0
+                        self._shield_holding = False
+                    else:
+                        super().tick(conn, t)
+                else:
+                    super().tick(conn, t)
+            if pet_recorder is not None and self.lay.tls == last_tls:
+                pet_recorder.tick(conn, t)
 
     ec.Meter = _Ft2Meter
     ec.Signal = _Ft2Signal
@@ -889,10 +915,32 @@ def _eval_worker(task: dict) -> tuple[str, dict]:
         "work": str(task["work_dir"]),
         "until": task.get("until"),
     }
+    shield_max = int(task.get("shield_max_extra_s", 0))
+    record_pet = bool(task.get("record_pet", False))
+
     def _do_eval():
         sigs_registry.clear()
-        with ft2_runtime_hooks(hold_tls, sigs_registry):
-            return er.run_window(job, chooser_factory)
+        pet_rec = None
+        pet_geos = None
+        if record_pet:
+            import eq12_pet as ep
+            pet_geos, pet_radii = ep.geos()
+            pet_rec = ep.Recorder(pet_geos, pet_radii)
+        with ft2_runtime_hooks(
+            hold_tls,
+            sigs_registry,
+            shield_max_extra_s=shield_max,
+            pet_recorder=pet_rec,
+        ):
+            res = er.run_window(job, chooser_factory)
+        if record_pet and pet_rec is not None and pet_geos is not None:
+            import eq12_final as ef
+            import eq12_pet as ep
+            events = {x: ep.analyze(pet_rec, x, job["handover"]) for x in pet_geos}
+            p_rows = ef.pet_rows(events)
+            res["pet_rows"] = p_rows
+            res["pet"] = {x: ef.pet_counts(rows) for x, rows in p_rows.items()}
+        return res
 
     r = _run_with_traci_retry(_do_eval, work_dir=Path(task["work_dir"]) / task["name"])
 
@@ -903,7 +951,7 @@ def _eval_worker(task: dict) -> tuple[str, dict]:
 
 
 def summarize_corridor_runs(runs: list[dict], eval_tls: tuple[str, ...]) -> dict:
-    """Summarize corridor vehicle-weighted delay, per-TLS delay, worst-10% window, and safety."""
+    """Summarize corridor & network vehicle-weighted delay, per-TLS delay, worst-10%, shield & PET."""
     by_win: dict[tuple[str, int], list[dict]] = {}
     for r in runs:
         by_win.setdefault((str(r["date"]), int(r["hour"])), []).append(r)
@@ -918,9 +966,11 @@ def summarize_corridor_runs(runs: list[dict], eval_tls: tuple[str, ...]) -> dict
         corr_tv += tv
 
     win_corr = []
+    win_net = []
     net_td, net_tv = 0.0, 0
     for _w, grp in sorted(by_win.items()):
         w_vals = []
+        n_vals = []
         for g in grp:
             d = sum(g["places"][x]["total_delay_s"] for x in eval_tls)
             v = sum(g["places"][x]["vehicles"] for x in eval_tls)
@@ -928,27 +978,60 @@ def summarize_corridor_runs(runs: list[dict], eval_tls: tuple[str, ...]) -> dict
                 w_vals.append(d / v)
             net = g.get("network") or {}
             nv = int(net.get("vehicles", 0))
+            if nv > 0:
+                n_vals.append(float(net.get("mean_delay_s", 0.0)))
             net_tv += nv
             net_td += float(net.get("mean_delay_s", 0.0)) * nv
         if w_vals:
             win_corr.append(statistics.fmean(w_vals))
+        if n_vals:
+            win_net.append(statistics.fmean(n_vals))
 
     k_tail = max(1, math.ceil(len(win_corr) * 0.1))
     worst10 = statistics.fmean(sorted(win_corr, reverse=True)[:k_tail]) if win_corr else 0.0
-    col_corr = sum(r["place_collisions"].get(x, 0) for r in runs for x in eval_tls)
-    mg_viol = sum((r.get("signals") or {}).get(x, {}).get("min_green_violations", 0) for r in runs for x in eval_tls)
+    k_net_tail = max(1, math.ceil(len(win_net) * 0.1))
+    net_worst10 = statistics.fmean(sorted(win_net, reverse=True)[:k_net_tail]) if win_net else 0.0
 
-    return {
+    col_corr = sum(r["place_collisions"].get(x, 0) for r in runs for x in eval_tls)
+    col_net = sum(int(r.get("collisions_total") or 0) for r in runs)
+    mg_viol = sum((r.get("signals") or {}).get(x, {}).get("min_green_violations", 0) for r in runs for x in eval_tls)
+    ped_inf = sum((r.get("signals") or {}).get(x, {}).get("ped_infeasible", 0) for r in runs for x in eval_tls)
+    shield_trig = sum((r.get("signals") or {}).get(x, {}).get("shield_triggers", 0) for r in runs for x in eval_tls)
+    shield_ext = sum((r.get("signals") or {}).get(x, {}).get("shield_ext_s", 0) for r in runs for x in eval_tls)
+
+    out = {
         "runs": len(runs),
         "windows": len(by_win),
         "corridor_vw_delay_s": round(corr_td / corr_tv, 4) if corr_tv else 0.0,
         "corridor_window_mean_s": round(statistics.fmean(win_corr), 4) if win_corr else 0.0,
         "corridor_worst10pct_s": round(worst10, 4),
         "network_vw_delay_s": round(net_td / net_tv, 4) if net_tv else 0.0,
+        "network_window_mean_s": round(statistics.fmean(win_net), 4) if win_net else 0.0,
+        "network_worst10pct_s": round(net_worst10, 4),
         "per_tls_vw_s": per_tls,
         "corridor_collisions": int(col_corr),
+        "network_collisions": int(col_net),
         "min_green_violations": int(mg_viol),
+        "ped_infeasible": int(ped_inf),
+        "shield_triggers": int(shield_trig),
+        "shield_ext_s": int(shield_ext),
     }
+
+    pet_runs = [r["pet"] for r in runs if r.get("pet")]
+    if pet_runs:
+        p_lt0 = sum(p.get(x, {}).get("pet_lt_0", 0) for p in pet_runs for x in eval_tls)
+        p_lt1 = sum(p.get(x, {}).get("pet_lt_1", 0) for p in pet_runs for x in eval_tls)
+        p_blk = sum(p.get(x, {}).get("blocked", 0) for p in pet_runs for x in eval_tls)
+        p_tr = sum(p.get(x, {}).get("transitions", 0) for p in pet_runs for x in eval_tls)
+        p_mins = [p[x]["pet_min"] for p in pet_runs for x in eval_tls if x in p and p[x].get("pet_min") is not None]
+        out["pet"] = {
+            "transitions": int(p_tr),
+            "blocked": int(p_blk),
+            "pet_lt_0": int(p_lt0),
+            "pet_lt_1": int(p_lt1),
+            "pet_min": round(min(p_mins), 3) if p_mins else None,
+        }
+    return out
 
 
 def eval_policy(
@@ -964,6 +1047,8 @@ def eval_policy(
     allow_locked_test: bool = False,
     limit: int | None = None,
     until: int | None = None,
+    shield_max_extra_s: int = 0,
+    record_pet: bool = False,
 ) -> dict:
     assert (mark_dir is not None) ^ (baseline_policy is not None), "Specify exactly one of mark_dir or baseline_policy"
     wins = split_windows(split, allow_locked_test=allow_locked_test)
@@ -974,7 +1059,8 @@ def eval_policy(
     runs_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    policy_label = f"mark_{mark_dir.name}" if mark_dir is not None else str(baseline_policy)
+    base_label = f"mark_{mark_dir.name}" if mark_dir is not None else str(baseline_policy)
+    policy_label = f"{base_label}_sh{shield_max_extra_s}" if shield_max_extra_s > 0 else base_label
     tasks = []
     for d, h in wins:
         for s in seeds:
@@ -991,6 +1077,8 @@ def eval_policy(
                 "out_file": str(runs_dir / f"{name}.json.gz"),
                 "work_dir": str(work_dir),
                 "until": until,
+                "shield_max_extra_s": int(shield_max_extra_s),
+                "record_pet": bool(record_pet),
             })
 
     results = []
@@ -1110,8 +1198,24 @@ def main() -> int:
     bl.add_argument("--workers", type=int, default=8)
     bl.add_argument("--limit", type=int, default=None)
     bl.add_argument("--until", type=int, default=None)
+    bl.add_argument("--shield", type=int, default=0, help="Dynamic clearance shield max extra all-red seconds (0=off).")
+    bl.add_argument("--record-pet", action="store_true", help="Record per-transition PET counts (eq12_pet.Recorder).")
     bl.add_argument("--work", type=Path, required=True)
     bl.add_argument("--out", type=Path, required=True)
+
+    em = sub.add_parser("eval-mark", help="Evaluate any saved FT2 mark zero-shot on a chosen regime (e.g. 4-TLS mark -> all12)")
+    em.add_argument("--mark-dir", type=Path, required=True)
+    em.add_argument("--regime", choices=sorted(REGIMES), default="all12")
+    em.add_argument("--split", default="dev_eval")
+    em.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44, 45, 46])
+    em.add_argument("--allow-locked-test", action="store_true")
+    em.add_argument("--workers", type=int, default=8)
+    em.add_argument("--limit", type=int, default=None)
+    em.add_argument("--until", type=int, default=None)
+    em.add_argument("--shield", type=int, default=0, help="Dynamic clearance shield max extra all-red seconds (0=off, e.g. 3).")
+    em.add_argument("--record-pet", action="store_true", help="Record per-transition PET counts (eq12_pet.Recorder).")
+    em.add_argument("--work", type=Path, required=True)
+    em.add_argument("--out", type=Path, required=True)
 
     args = ap.parse_args()
     if args.cmd == "train":
@@ -1157,6 +1261,26 @@ def main() -> int:
             baseline_policy=args.policy,
             limit=args.limit,
             until=args.until,
+            shield_max_extra_s=args.shield,
+            record_pet=args.record_pet,
+        )
+        print(json.dumps(s, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "eval-mark":
+        _, eval_tls = REGIMES[args.regime]
+        s = eval_policy(
+            eval_tls=eval_tls,
+            split=args.split,
+            seeds=args.seeds,
+            out_dir=args.out,
+            work_dir=args.work,
+            workers=args.workers,
+            mark_dir=args.mark_dir,
+            allow_locked_test=args.allow_locked_test,
+            limit=args.limit,
+            until=args.until,
+            shield_max_extra_s=args.shield,
+            record_pet=args.record_pet,
         )
         print(json.dumps(s, ensure_ascii=False, indent=2))
         return 0
