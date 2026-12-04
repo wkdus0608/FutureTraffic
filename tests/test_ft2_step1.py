@@ -32,6 +32,7 @@ from ft2.ppo import (  # noqa: E402
     Ft2Learner,
     GreedyPolicy,
     RolloutSampler,
+    _run_with_traci_retry,
     build_obs_item,
     end_obs_item,
     episode_spec,
@@ -415,6 +416,27 @@ class PpoLearnerAndCompareTest(unittest.TestCase):
         e1 = episode_spec([("20220811", 8), ("20220814", 17)], seed=42, idx=5)
         e2 = episode_spec([("20220811", 8), ("20220814", 17)], seed=42, idx=5)
         self.assertEqual(e1, e2)
+
+    def test_traci_retry_recovers_transient_port_collision(self):
+        class FatalTraCIError(Exception):
+            pass
+
+        calls = {"n": 0}
+
+        def flaky():
+            calls["n"] += 1
+            if calls["n"] < 2:
+                raise FatalTraCIError("Could not connect in 61 tries")
+            return "ok"
+
+        self.assertEqual(_run_with_traci_retry(flaky, max_attempts=3, jitter_s=0.0), "ok")
+        self.assertEqual(calls["n"], 2)
+
+        def non_transient():
+            raise ValueError("real logic bug")
+
+        with self.assertRaises(ValueError):
+            _run_with_traci_retry(non_transient, max_attempts=3, jitter_s=0.0)
 
 
 if __name__ == "__main__":

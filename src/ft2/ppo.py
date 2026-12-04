@@ -380,6 +380,37 @@ def run_training_episode(job: dict, actor: nn.Module) -> dict:
     return {"traj": traj, "metrics": metrics}
 
 
+def _is_transient_traci_error(exc: BaseException) -> bool:
+    name = type(exc).__name__
+    msg = str(exc)
+    return (
+        "TraCI" in name
+        or "Could not connect" in msg
+        or "Connection refused" in msg
+        or isinstance(exc, (ConnectionRefusedError, ConnectionResetError, BrokenPipeError))
+    )
+
+
+def _run_with_traci_retry(fn, work_dir: Path | None = None, max_attempts: int = 4, jitter_s: float = 0.4):
+    """Retry transient SUMO/TraCI startup port collisions under 8-worker parallel launch."""
+    if jitter_s > 0:
+        time.sleep(random.uniform(0.0, jitter_s))
+    last_exc: BaseException | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return fn()
+        except BaseException as exc:  # noqa: BLE001
+            if not _is_transient_traci_error(exc) or attempt >= max_attempts:
+                raise
+            last_exc = exc
+            if work_dir is not None:
+                shutil.rmtree(work_dir, ignore_errors=True)
+            wait_s = random.uniform(1.5, 4.0) * attempt
+            print(f"[traci-retry] attempt {attempt}/{max_attempts} failed ({type(exc).__name__}: {exc}); retrying in {wait_s:.1f}s", flush=True)
+            time.sleep(wait_s)
+    raise last_exc  # pragma: no cover
+
+
 def _train_worker(job: dict) -> dict:
     started = time.monotonic()
     work = Path(job["work"]) / job["name"]
@@ -390,7 +421,10 @@ def _train_worker(job: dict) -> dict:
             hidden_dim=int(job["hidden_dim"]), num_heads=int(job["num_heads"]),
         )
         try:
-            got = run_training_episode({**job, "work": str(work)}, actor)
+            got = _run_with_traci_retry(
+                lambda: run_training_episode({**job, "work": str(work)}, actor),
+                work_dir=work,
+            )
         except ep_legacy.EpisodeTimeout as e:
             return {"ok": True, "status": "discard", "name": job["name"], "reason": str(e), "seconds": time.monotonic() - started}
         return {"ok": True, "status": "ok", "name": job["name"], "traj": got["traj"], "metrics": got["metrics"], "seconds": time.monotonic() - started}
@@ -855,8 +889,12 @@ def _eval_worker(task: dict) -> tuple[str, dict]:
         "work": str(task["work_dir"]),
         "until": task.get("until"),
     }
-    with ft2_runtime_hooks(hold_tls, sigs_registry):
-        r = er.run_window(job, chooser_factory)
+    def _do_eval():
+        sigs_registry.clear()
+        with ft2_runtime_hooks(hold_tls, sigs_registry):
+            return er.run_window(job, chooser_factory)
+
+    r = _run_with_traci_retry(_do_eval, work_dir=Path(task["work_dir"]) / task["name"])
 
     tmp = out_file.with_suffix(".tmp")
     tmp.write_bytes(gzip.compress(json.dumps(r, ensure_ascii=False).encode()))
