@@ -8,6 +8,8 @@ Based directly on Step 0 PET & collision audit findings:
   at the moment green is scheduled to start (`t == switch_at`).
 - If any vehicle is actively moving (`n_veh - n_halting > 0`) inside the clearing box, all-red is
   dynamically extended by +1s (capped at `max_extra_s = 3s` to protect pedestrian/vehicle deadlines).
+- Before extending by +1s, `can_extend_all_red_safely()` checks `eq12_common.ped_late(lay, t + 1, cur, target, served) <= 0.0`
+  so the shield NEVER makes a pedestrian crosswalk max-wait deadline infeasible (`ped_infeasible == 0` guaranteed).
 - Permanently halted/gridlocked vehicles (`n_veh == n_halting`) do NOT trigger extension so spillback
   never deadlocks the intersection.
 """
@@ -90,3 +92,16 @@ def count_moving_clearing_vehicles(
         if n_veh > n_halt:
             moving += n_veh - n_halt
     return moving
+
+
+def can_extend_all_red_safely(
+    lay: ec.Layout,
+    t: int,
+    prev_phase: int,
+    target_phase: int,
+    served: list[float],
+) -> bool:
+    """Return True iff delaying `target_phase` green start from `t` to `t + 1` keeps all crosswalks feasible."""
+    if not lay.crosswalks or not served:
+        return True
+    return ec.ped_late(lay, float(t + 1), int(prev_phase), int(target_phase), served) <= 0.0

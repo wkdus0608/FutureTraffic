@@ -102,9 +102,10 @@ class DynamicClearanceShieldTest(unittest.TestCase):
             self.assertEqual(sig.cur, 3)
             self.assertEqual(sig.log["shield_ext_s"], 2)  # unchanged!
 
-            # Case 3: Cap strictly respected at max_extra_s = 3 even if vehicle keeps moving
+            # Case 3: Cap strictly respected at max_extra_s = 3 even if vehicle keeps moving (with fresh served margin)
             sig.cur = 0
             sig.target = 3
+            sig.served = [1995.0] * len(lay.crosswalks)
             sig.phase_state = ec.yellow_state(lay.greens[0], lay.greens[3])
             sig.switch_at = 2000
             conn_always = _FakeConn(lambda _eid: (1, 0))

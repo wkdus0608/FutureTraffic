@@ -45,7 +45,11 @@ from ft2.downstream import DOWNSTREAM_M, DownstreamMeter  # noqa: E402
 from ft2.features import extract_ego_graph, extract_phase_cards, phase_spec_of  # noqa: E402
 from ft2.graph import MAX_NEIGHBORS, RoadGraph, build_road_graph  # noqa: E402
 from ft2.models import ARCHS, build_actor_critic, load_eq12un_mlp_scale, param_count  # noqa: E402
-from ft2.shield import cached_clearing_edges, count_moving_clearing_vehicles  # noqa: E402
+from ft2.shield import (  # noqa: E402
+    cached_clearing_edges,
+    can_extend_all_red_safely,
+    count_moving_clearing_vehicles,
+)
 from ft2.splits import (  # noqa: E402
     POC4_TLS,
     POC4_TRAIN_TLS,
@@ -147,7 +151,12 @@ def ft2_runtime_hooks(
             if self.lay.tls not in hold_tls:
                 if shield_max_extra_s > 0 and self.switch_at is not None and t >= self.switch_at:
                     edges = clear_map.get(self.lay.tls, {}).get((int(self.cur), int(self.target)), ())
-                    if self._shield_ext < shield_max_extra_s and count_moving_clearing_vehicles(conn, edges) > 0:
+                    can_ext = (
+                        self._shield_ext < shield_max_extra_s
+                        and count_moving_clearing_vehicles(conn, edges) > 0
+                        and can_extend_all_red_safely(self.lay, int(t), int(self.cur), int(self.target), self.served)
+                    )
+                    if can_ext:
                         conn.trafficlight.setRedYellowGreenState(self.lay.tls, self.phase_state.replace("y", "r"))
                         self._shield_ext += 1
                         self._shield_holding = True
@@ -1136,7 +1145,10 @@ def select_and_confirm_best_mark(
 
     best_m = min(
         screen_scores,
-        key=lambda m: (screen_scores[m]["corridor_vw_delay_s"], screen_scores[m]["corridor_worst10pct_s"]),
+        key=lambda m: (
+            screen_scores[m]["network_vw_delay_s"] if len(eval_tls) >= len(ec.TLS) else screen_scores[m]["corridor_vw_delay_s"],
+            screen_scores[m]["network_worst10pct_s"] if len(eval_tls) >= len(ec.TLS) else screen_scores[m]["corridor_worst10pct_s"],
+        ),
     )
     c_seeds = confirm_seeds or [42, 43, 44]
     confirmed = eval_policy(

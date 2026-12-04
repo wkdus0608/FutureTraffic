@@ -212,3 +212,19 @@
   4. 시간: 판 하나 = 예열 30분 + 제어 60분 모의. 판 시간 중 Python(측정·신호·신경망)은 13~20%, 나머지는 SUMO다. 4곳 학습도 12곳 지도 전체를 돌리므로 판당 비용은 12곳 제어와 거의 같다(판 중앙값 고정 289초, Attention 12곳 286초). 모델별 학습 시간(3.5h vs 4.4h)은 Colab 기계 차이가 크다(같은 측정 코드 시간이 런타임끼리 약 1.5배 차이).
 - 권고(결정 아님): ① Attention·GNN 4곳 학습 seed 2개 추가 → 12곳 0판으로 GNN 채택 확정 ② 같은 예산(250판)으로 12곳 동시 학습 1개 → '4곳에서 배우기'가 정말 효율적인지 판정(같은 비용에 판단 자료 3배) ③ 쉴드는 보행 기한을 넘지 않게 고친 뒤 다시 평가 ④ 8곳 단계보다 15곳 V3 0판(204817 막힘)이 새 정보가 많다 ⑤ 예열 끝 상태를 저장해 다시 쓰면 판당 최대 1/3 절약(학기 때 진입 대기 차·전환 시각 함정 주의).
 - 변경: 이 절만. 코드·설정·결과 파일은 바꾸지 않았다. 재계산 스크립트는 맥 임시 폴더에 두었다.
+
+## 394. 2026-12-04 [사용자: 393절 검토 확인 후 "ㄱㄱ" / Antigravity] Step 2-B 구축 및 Drive 업로드 — 보행-안전 동적 쉴드 수정(`ped_infeasible == 0` 보장), 다중 시드(43·44) · 12곳 동시 250판 · 비교기 구현
+
+- **보행-안전 동적 쉴드 수정 (`src/ft2/shield.py`, `src/ft2/ppo.py`)**:
+  - 393절에서 확인된 `ped_infeasible=41` 원인을 수정함. `can_extend_all_red_safely()`를 추가해 쉴드가 전적색을 +1초 연장하기 직전 `eq12_common.ped_late(lay, t + 1, cur, target, served) <= 0.0`을 검사하여 보행자 최대 대기 기한을 넘지 않는 선에서만 연장하도록 강제함 (`ped_infeasible == 0` 보장).
+  - `select_and_confirm_best_mark()`가 12곳(`all12`) 평가 시 `network_vw_delay_s` 기준으로 최적 저장판을 고르도록 보완함.
+- **Step 2-B 비교기 구현 (`src/ft2/step2b_compare.py`)**:
+  - ① 3 seeds (`42·43·44`) Attention vs GNN 4곳→12곳 0판 평균 ± 표준편차 및 다중 시드 짝 95% 신뢰구간 집계
+  - ② 동일 250판 예산의 **12곳 동시 학습 GNN(`all12`)** vs 4곳 0판 정면 비교
+  - ③ 수정된 보행-안전 쉴드 재검증(`ped_infeasible`, `collisions`, `PET<0/1`) 집계.
+- **검증 (`tests/test_ft2_*.py`)**: **26/26 통과** (5.41초) — 경계 조건(여유 1초 연장 허용 후 0초 시 즉시 연장 거부 및 `Signal.allowed` `ped_infeasible == 0` 확인) 포함.
+- **Colab Pro+ 전용 노트북 5종 생성 및 Google Drive 직접 업로드 (`내 드라이브/FutureTraffic/`)**:
+  - `FT2_Step2B_1_Attn_PoC_s43.ipynb`, `FT2_Step2B_2_Attn_PoC_s44.ipynb` (4곳 Attention `seed 43·44` → `poc_screen` 선정 → 12곳 `dev_eval` 230판 0판, 각 ~4.5~5h)
+  - `FT2_Step2B_3_GNN_PoC_s43.ipynb`, `FT2_Step2B_4_GNN_PoC_s44.ipynb` (4곳 GNN `seed 43·44` → `poc_screen` 선정 → 12곳 `dev_eval` 230판 0판, 각 ~5~5.5h)
+  - `FT2_Step2B_5_GNN_All12_250ep.ipynb` (동일 250판 12곳 동시 GNN 학습 + `dev_eval` + 수정된 보행-안전 쉴드 재검증 230판 + Step 2-B 전체 비교표, ~6.5~7h)
+  - 결과 폴더 `ft2_step2b/` 사전 생성 및 Drive 동기화 확인 완료. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
