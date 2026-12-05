@@ -487,12 +487,36 @@ class Ft2Learner:
         self.hidden_dim = int(hidden_dim)
         self.num_heads = int(num_heads)
         self.actor, self.critic = build_actor_critic(arch, hidden_dim=self.hidden_dim, num_heads=self.num_heads)
-        lr = float(settings["learning_rate"])
+        base_lr = float(settings["learning_rate"])
+        self.actor_lr_init = float(settings.get("actor_lr") or base_lr)
+        self.critic_lr_init = float(settings.get("critic_lr") or base_lr)
+        self.lr_schedule = str(settings.get("lr_schedule", "constant"))
+        self.min_lr_ratio = float(settings.get("min_lr_ratio", 0.15))
+        self.total_updates = int(settings.get("total_updates") or 1)
         eps = float(settings["adam_eps"])
-        self.actor_opt = torch.optim.Adam(self.actor.parameters(), lr=lr, eps=eps)
-        self.critic_opt = torch.optim.Adam(self.critic.parameters(), lr=lr, eps=eps)
+        self.actor_opt = torch.optim.Adam(self.actor.parameters(), lr=self.actor_lr_init, eps=eps)
+        self.critic_opt = torch.optim.Adam(self.critic.parameters(), lr=self.critic_lr_init, eps=eps)
         self.rng = np.random.default_rng(self.seed + 300_000)
         self.updates = 0
+
+    def _apply_lr_schedule(self, update_actor: bool) -> tuple[float, float]:
+        if self.lr_schedule != "cosine" or not update_actor:
+            actor_lr = self.actor_lr_init
+            critic_lr = self.critic_lr_init
+        else:
+            warm = int(self.settings["critic_warmup_updates"])
+            # self.updates was already incremented in absorb() before calling update()
+            u_act = max(0, (self.updates - 1) - warm)
+            n_act = max(1, self.total_updates - warm)
+            progress = min(1.0, u_act / max(1, n_act - 1)) if n_act > 1 else 0.0
+            scale = self.min_lr_ratio + 0.5 * (1.0 - self.min_lr_ratio) * (1.0 + math.cos(math.pi * progress))
+            actor_lr = self.actor_lr_init * scale
+            critic_lr = self.critic_lr_init * scale
+        for pg in self.actor_opt.param_groups:
+            pg["lr"] = actor_lr
+        for pg in self.critic_opt.param_groups:
+            pg["lr"] = critic_lr
+        return actor_lr, critic_lr
 
     def _batch_of(self, tr: dict, lam: float) -> dict:
         g = float(self.settings["gamma_per_5s"])
@@ -546,6 +570,7 @@ class Ft2Learner:
         clip = float(s["clip_range"])
         mb = int(s["batch_size"])
         target_kl = s.get("target_kl")
+        cur_actor_lr, cur_critic_lr = self._apply_lr_schedule(update_actor)
         log = {"policy_loss": [], "value_loss": [], "approx_kl": [], "clip_fraction": [], "entropy": []}
         stopped = False
 
@@ -600,6 +625,8 @@ class Ft2Learner:
             "decisions": int(n),
             "actor_updated": bool(update_actor),
             "stopped_by_kl": stopped,
+            "actor_lr": float(cur_actor_lr),
+            "critic_lr": float(cur_critic_lr),
             "explained_variance": explained,
             "advantage_std": float(np.std(batch["advantages"])),
             **{k: (float(np.mean(v)) if v else None) for k, v in log.items()},
@@ -690,6 +717,17 @@ def load_checkpoint(run_dir: Path, seed: int, identity: dict, make_fn) -> tuple[
     return learner, p["state"]
 
 
+def _planned_update_count(episodes: int, episodes_per_update: int, mark_list: list[int]) -> int:
+    ep = 0
+    cnt = 0
+    while ep < episodes:
+        nxt_mark = min([m for m in mark_list if m > ep] or [episodes])
+        n_batch = min(int(episodes_per_update), episodes - ep, nxt_mark - ep)
+        ep += n_batch
+        cnt += 1
+    return max(1, cnt)
+
+
 # ----------------------------------------------------------------------------- Main Training Loop
 def train_model(
     arch: str,
@@ -707,6 +745,15 @@ def train_model(
     per_update: int | None = None,
     warmup: int | None = None,
     until_s: int | None = None,
+    init_mark: Path | None = None,
+    actor_lr: float | None = None,
+    critic_lr: float | None = None,
+    lr_schedule: str = "constant",
+    min_lr_ratio: float = 0.15,
+    batch_size: int | None = None,
+    target_kl: float | None = None,
+    n_epochs: int | None = None,
+    ent_coef: float | None = None,
 ) -> dict:
     import eq12_run as er
 
@@ -714,15 +761,48 @@ def train_model(
     windows = split_windows(train_split)
     assert_no_test_leakage(sorted({d for d, _ in windows}))
 
+    mark_list = sorted(set(int(m) for m in (marks or [50, 100, 150, 200, episodes]) if int(m) <= episodes))
+    if episodes not in mark_list:
+        mark_list.append(episodes)
+
     settings = dict(DEFAULT_PPO)
     if per_update is not None:
         settings["episodes_per_update"] = int(per_update)
     if warmup is not None:
         settings["critic_warmup_updates"] = int(warmup)
+    if batch_size is not None:
+        settings["batch_size"] = int(batch_size)
+    if target_kl is not None:
+        settings["target_kl"] = float(target_kl)
+    if n_epochs is not None:
+        settings["n_epochs"] = int(n_epochs)
+    if ent_coef is not None:
+        settings["ent_coef"] = float(ent_coef)
+    if actor_lr is not None:
+        settings["actor_lr"] = float(actor_lr)
+    if critic_lr is not None:
+        settings["critic_lr"] = float(critic_lr)
+    if lr_schedule != "constant":
+        settings["lr_schedule"] = str(lr_schedule)
+        settings["min_lr_ratio"] = float(min_lr_ratio)
+        settings["total_updates"] = _planned_update_count(episodes, int(settings["episodes_per_update"]), mark_list)
 
-    mark_list = sorted(set(int(m) for m in (marks or [50, 100, 150, 200, episodes]) if int(m) <= episodes))
-    if episodes not in mark_list:
-        mark_list.append(episodes)
+    init_actor_sd = None
+    init_meta: dict | None = None
+    if init_mark is not None:
+        init_actor, init_man = load_mark(Path(init_mark))
+        if init_man["arch"] != arch or int(init_man.get("hidden_dim", 64)) != int(hidden_dim) or int(init_man.get("num_heads", 4)) != int(num_heads):
+            raise ValueError(
+                f"init_mark mismatch: expected ({arch}, H={hidden_dim}, heads={num_heads}), "
+                f"got ({init_man['arch']}, H={init_man.get('hidden_dim')}, heads={init_man.get('num_heads')})"
+            )
+        init_actor_sd = init_actor.state_dict()
+        init_meta = {
+            "init_mark_dir": str(init_mark),
+            "init_mark_sha256": str(init_man["actor_sha256"]),
+            "init_mark_regime": str(init_man.get("regime", "")),
+            "init_mark_episodes": int(init_man.get("episodes", 0)),
+        }
 
     out_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -741,10 +821,15 @@ def train_model(
         "settings": settings,
         "until_s": until_s,
     }
+    if init_meta is not None:
+        identity["init_mark_sha256"] = init_meta["init_mark_sha256"]
+
     make_fn = lambda: Ft2Learner(arch, seed, settings, hidden_dim=hidden_dim, num_heads=num_heads)  # noqa: E731
     loaded = load_checkpoint(out_dir, seed, identity, make_fn)
     if loaded is None:
         learner = make_fn()
+        if init_actor_sd is not None:
+            learner.actor.load_state_dict(init_actor_sd)
         state = {
             "episodes": 0,
             "decisions": 0,
@@ -755,6 +840,7 @@ def train_model(
             "seconds": 0.0,
             "actor_params": param_count(learner.actor),
             "critic_params": param_count(learner.critic),
+            **({"init_mark": init_meta} if init_meta is not None else {}),
         }
         save_checkpoint(out_dir, learner, state, identity)
     else:
@@ -872,6 +958,7 @@ def train_model(
                                 "episodes": state["episodes"],
                                 "hidden_dim": hidden_dim,
                                 "num_heads": num_heads,
+                                **({"init_mark_sha256": init_meta["init_mark_sha256"]} if init_meta is not None else {}),
                             },
                         )
                         state["saved_marks"].append(m_ep)
@@ -1120,13 +1207,23 @@ def select_and_confirm_best_mark(
     select_seed: int = 42,
     confirm_seeds: list[int] | None = None,
     workers: int = 8,
+    tail_weight: float = 0.0,
 ) -> dict:
-    """Screen saved checkpoints on 1 seed to prevent late-collapse bias, then confirm best mark on 3 seeds."""
+    """Screen saved checkpoints on 1 seed to prevent late-collapse bias, then confirm best mark on 3 seeds.
+
+    When `tail_weight > 0` (e.g. 0.25), ranks marks by composite `vw_delay + tail_weight * worst10pct_delay`
+    so peak-collapsing checkpoints cannot win on off-peak averages alone.
+    """
     marks_root = train_dir / "marks"
     if marks is None:
         marks = sorted(int(p.name[1:]) for p in marks_root.glob("e*") if p.is_dir() and p.name[1:].isdigit())
     eval_root = train_dir / f"eval_{split}"
     screen_scores = {}
+    is_full = len(eval_tls) >= len(ec.TLS)
+    vw_key = "network_vw_delay_s" if is_full else "corridor_vw_delay_s"
+    tail_key = "network_worst10pct_s" if is_full else "corridor_worst10pct_s"
+    tw = float(tail_weight)
+
     for m in marks:
         mdir = marks_root / f"e{m}"
         if not (mdir / "actor.pt").exists():
@@ -1140,15 +1237,17 @@ def select_and_confirm_best_mark(
             workers=workers,
             mark_dir=mdir,
         )
+        s["composite_score"] = round(float(s[vw_key]) + tw * float(s[tail_key]), 4)
         screen_scores[m] = s
-        print(f"[select] e{m}: corr_vw={s['corridor_vw_delay_s']:.2f}s | w10={s['corridor_worst10pct_s']:.2f}s | per_tls={s['per_tls_vw_s']}", flush=True)
+        print(
+            f"[select] e{m}: {vw_key}={s[vw_key]:.2f}s | {tail_key}={s[tail_key]:.2f}s | "
+            f"score(tw={tw})={s['composite_score']:.2f} | per_tls={s['per_tls_vw_s']}",
+            flush=True,
+        )
 
     best_m = min(
         screen_scores,
-        key=lambda m: (
-            screen_scores[m]["network_vw_delay_s"] if len(eval_tls) >= len(ec.TLS) else screen_scores[m]["corridor_vw_delay_s"],
-            screen_scores[m]["network_worst10pct_s"] if len(eval_tls) >= len(ec.TLS) else screen_scores[m]["corridor_worst10pct_s"],
-        ),
+        key=lambda m: (float(screen_scores[m][vw_key]) + tw * float(screen_scores[m][tail_key]), float(screen_scores[m][tail_key])),
     )
     c_seeds = confirm_seeds or [42, 43, 44]
     confirmed = eval_policy(
@@ -1164,11 +1263,12 @@ def select_and_confirm_best_mark(
         "best_mark": int(best_m),
         "select_seed": int(select_seed),
         "confirm_seeds": [int(x) for x in c_seeds],
+        "tail_weight": tw,
         "screen_by_mark": {str(k): v for k, v in screen_scores.items()},
         "confirmed": confirmed,
     }
     _write_json(eval_root / "selection.json", decision)
-    print(f"[BEST e{best_m}] confirmed ({len(c_seeds)} seeds): corr_vw={confirmed['corridor_vw_delay_s']:.2f}s | per_tls={confirmed['per_tls_vw_s']}", flush=True)
+    print(f"[BEST e{best_m}] confirmed ({len(c_seeds)} seeds): {vw_key}={confirmed[vw_key]:.2f}s | {tail_key}={confirmed[tail_key]:.2f}s", flush=True)
     return decision
 
 
@@ -1190,6 +1290,15 @@ def main() -> int:
     tr.add_argument("--workers", type=int, default=8)
     tr.add_argument("--hidden-dim", type=int, default=64)
     tr.add_argument("--num-heads", type=int, default=4)
+    tr.add_argument("--init-mark", type=Path, default=None, help="Pretrained FT2 mark dir for warm-start fine-tuning.")
+    tr.add_argument("--actor-lr", type=float, default=None, help="Override actor initial learning rate.")
+    tr.add_argument("--critic-lr", type=float, default=None, help="Override critic initial learning rate.")
+    tr.add_argument("--lr-schedule", choices=("constant", "cosine"), default="constant")
+    tr.add_argument("--min-lr-ratio", type=float, default=0.15)
+    tr.add_argument("--batch-size", type=int, default=None)
+    tr.add_argument("--target-kl", type=float, default=None)
+    tr.add_argument("--n-epochs", type=int, default=None)
+    tr.add_argument("--ent-coef", type=float, default=None)
     tr.add_argument("--work", type=Path, required=True)
     tr.add_argument("--out", type=Path, required=True)
 
@@ -1199,6 +1308,7 @@ def main() -> int:
     ev.add_argument("--split", default="poc_screen")
     ev.add_argument("--marks", type=int, nargs="+", default=[100, 150, 200, 250])
     ev.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
+    ev.add_argument("--tail-weight", type=float, default=0.0, help="Composite selection weight on worst-10%% tail delay.")
     ev.add_argument("--workers", type=int, default=8)
     ev.add_argument("--work", type=Path, required=True)
 
@@ -1246,6 +1356,15 @@ def main() -> int:
             per_update=args.per_update,
             warmup=args.warmup,
             until_s=args.until_s,
+            init_mark=args.init_mark,
+            actor_lr=args.actor_lr,
+            critic_lr=args.critic_lr,
+            lr_schedule=args.lr_schedule,
+            min_lr_ratio=args.min_lr_ratio,
+            batch_size=args.batch_size,
+            target_kl=args.target_kl,
+            n_epochs=args.n_epochs,
+            ent_coef=args.ent_coef,
         )
         return 0
     if args.cmd == "select-eval":
@@ -1259,6 +1378,7 @@ def main() -> int:
             select_seed=args.seeds[0],
             confirm_seeds=args.seeds,
             workers=args.workers,
+            tail_weight=args.tail_weight,
         )
         return 0
     if args.cmd == "eval-baseline":
