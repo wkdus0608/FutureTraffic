@@ -80,12 +80,37 @@ DEFAULT_PPO = {
     "max_discarded": 20,
 }
 
-# Predefined Step 1 PoC & Step 2 regimes: (train_tls, eval_tls)
+# Predefined Step 1 PoC, Step 2 (12-TLS), & Step 3 (15-TLS V3) regimes: (train_tls, eval_tls)
 REGIMES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "poc4_zero": (POC4_TRAIN_TLS, POC4_TLS),  # Train 3 (cluster, 204820, 201293) -> Zero-shot add swapped 204822
     "poc4_all": (POC4_TLS, POC4_TLS),         # Train & eval all 4 connected corridor intersections
     "all12": (tuple(ec.TLS), tuple(ec.TLS)),
 }
+REGIME_CHOICES: tuple[str, ...] = ("poc4_zero", "poc4_all", "all12", "v3_15")
+
+
+def ensure_map_env(regime: str) -> None:
+    """Install 15-TLS V3 map/rules/demand when regime == 'v3_15', or ensure clean 12-TLS map otherwise."""
+    import eq12_n15v3 as v3
+
+    if regime == "v3_15":
+        if not v3.installed():
+            v3.install()
+            phase_spec_of.cache_clear()
+            cached_clearing_edges.cache_clear()
+    elif v3.installed():
+        v3.uninstall()
+        ec.layout.cache_clear()
+        phase_spec_of.cache_clear()
+        cached_clearing_edges.cache_clear()
+
+
+def resolve_regime(regime: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    ensure_map_env(regime)
+    if regime == "v3_15":
+        tls15 = tuple(ec.TLS)
+        return (tls15, tls15)
+    return REGIMES[regime]
 
 
 def _sha_bytes(data: bytes) -> str:
@@ -346,6 +371,7 @@ def run_training_episode(job: dict, actor: nn.Module) -> dict:
     import eq12_run as er
     import network_rl as nr
 
+    ensure_map_env(str(job.get("regime", "all12")))
     arch = str(job["arch"])
     active_tls = tuple(job["active_tls"])
     hold_tls = set(ec.TLS) - set(active_tls)
@@ -757,7 +783,7 @@ def train_model(
 ) -> dict:
     import eq12_run as er
 
-    train_tls, eval_tls = REGIMES[regime]
+    train_tls, eval_tls = resolve_regime(regime)
     windows = split_windows(train_split)
     assert_no_test_leakage(sorted({d for d, _ in windows}))
 
@@ -895,6 +921,7 @@ def train_model(
                         "work": str(work_dir),
                         "until": (ho + int(until_s)) if until_s is not None else None,
                         "arch": arch,
+                        "regime": regime,
                         "active_tls": list(train_tls),
                         "hidden_dim": hidden_dim,
                         "num_heads": num_heads,
@@ -986,6 +1013,7 @@ def _eval_worker(task: dict) -> tuple[str, dict]:
         return out_file.name, json.loads(gzip.decompress(out_file.read_bytes()))
 
     torch.set_num_threads(1)
+    ensure_map_env(str(task.get("regime", "all12")))
     active_tls = tuple(task["active_tls"])
     hold_tls = set(ec.TLS) - set(active_tls)
     lays = ec.layouts()
@@ -1138,6 +1166,7 @@ def eval_policy(
     out_dir: Path,
     work_dir: Path,
     workers: int = 8,
+    regime: str = "all12",
     mark_dir: Path | None = None,
     baseline_policy: str | None = None,
     allow_locked_test: bool = False,
@@ -1147,6 +1176,7 @@ def eval_policy(
     record_pet: bool = False,
 ) -> dict:
     assert (mark_dir is not None) ^ (baseline_policy is not None), "Specify exactly one of mark_dir or baseline_policy"
+    ensure_map_env(regime)
     wins = split_windows(split, allow_locked_test=allow_locked_test)
     if limit is not None:
         wins = wins[: int(limit)]
@@ -1169,6 +1199,7 @@ def eval_policy(
                 "policy_kind": "mark" if mark_dir is not None else str(baseline_policy),
                 "policy_label": policy_label,
                 "mark_dir": str(mark_dir) if mark_dir is not None else None,
+                "regime": regime,
                 "active_tls": list(eval_tls),
                 "out_file": str(runs_dir / f"{name}.json.gz"),
                 "work_dir": str(work_dir),
@@ -1203,6 +1234,7 @@ def select_and_confirm_best_mark(
     split: str,
     work_dir: Path,
     *,
+    regime: str = "all12",
     marks: list[int] | None = None,
     select_seed: int = 42,
     confirm_seeds: list[int] | None = None,
@@ -1214,6 +1246,7 @@ def select_and_confirm_best_mark(
     When `tail_weight > 0` (e.g. 0.25), ranks marks by composite `vw_delay + tail_weight * worst10pct_delay`
     so peak-collapsing checkpoints cannot win on off-peak averages alone.
     """
+    ensure_map_env(regime)
     marks_root = train_dir / "marks"
     if marks is None:
         marks = sorted(int(p.name[1:]) for p in marks_root.glob("e*") if p.is_dir() and p.name[1:].isdigit())
@@ -1235,6 +1268,7 @@ def select_and_confirm_best_mark(
             out_dir=eval_root / f"e{m}",
             work_dir=work_dir / f"eval_e{m}",
             workers=workers,
+            regime=regime,
             mark_dir=mdir,
         )
         s["composite_score"] = round(float(s[vw_key]) + tw * float(s[tail_key]), 4)
@@ -1257,6 +1291,7 @@ def select_and_confirm_best_mark(
         out_dir=eval_root / f"e{best_m}",
         work_dir=work_dir / f"eval_e{best_m}",
         workers=workers,
+        regime=regime,
         mark_dir=marks_root / f"e{best_m}",
     )
     decision = {
@@ -1279,7 +1314,7 @@ def main() -> int:
 
     tr = sub.add_parser("train", help="Train a PPO agent (mlp | attn | gnn)")
     tr.add_argument("--arch", choices=ARCHS, required=True)
-    tr.add_argument("--regime", choices=sorted(REGIMES), required=True)
+    tr.add_argument("--regime", choices=sorted(REGIME_CHOICES), required=True)
     tr.add_argument("--seed", type=int, default=42)
     tr.add_argument("--train-split", default="poc_train")
     tr.add_argument("--episodes", type=int, default=250)
@@ -1304,7 +1339,7 @@ def main() -> int:
 
     ev = sub.add_parser("select-eval", help="Screen marks on 1 seed and confirm best mark on 3 seeds")
     ev.add_argument("--train-dir", type=Path, required=True)
-    ev.add_argument("--regime", choices=sorted(REGIMES), required=True)
+    ev.add_argument("--regime", choices=sorted(REGIME_CHOICES), required=True)
     ev.add_argument("--split", default="poc_screen")
     ev.add_argument("--marks", type=int, nargs="+", default=[100, 150, 200, 250])
     ev.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
@@ -1314,7 +1349,7 @@ def main() -> int:
 
     bl = sub.add_parser("eval-baseline", help="Evaluate fixc/queue_first/max_pressure/actuated on a regime's eval_tls")
     bl.add_argument("--policy", choices=("fixc", "queue_first", "max_pressure", "actuated"), required=True)
-    bl.add_argument("--regime", choices=sorted(REGIMES), default="poc4_all")
+    bl.add_argument("--regime", choices=sorted(REGIME_CHOICES), default="poc4_all")
     bl.add_argument("--split", default="poc_screen")
     bl.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     bl.add_argument("--workers", type=int, default=8)
@@ -1325,9 +1360,9 @@ def main() -> int:
     bl.add_argument("--work", type=Path, required=True)
     bl.add_argument("--out", type=Path, required=True)
 
-    em = sub.add_parser("eval-mark", help="Evaluate any saved FT2 mark zero-shot on a chosen regime (e.g. 4-TLS mark -> all12)")
+    em = sub.add_parser("eval-mark", help="Evaluate any saved FT2 mark zero-shot on a chosen regime (e.g. 4-TLS mark -> all12 or v3_15)")
     em.add_argument("--mark-dir", type=Path, required=True)
-    em.add_argument("--regime", choices=sorted(REGIMES), default="all12")
+    em.add_argument("--regime", choices=sorted(REGIME_CHOICES), default="all12")
     em.add_argument("--split", default="dev_eval")
     em.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44, 45, 46])
     em.add_argument("--allow-locked-test", action="store_true")
@@ -1368,12 +1403,13 @@ def main() -> int:
         )
         return 0
     if args.cmd == "select-eval":
-        _, eval_tls = REGIMES[args.regime]
+        _, eval_tls = resolve_regime(args.regime)
         select_and_confirm_best_mark(
             train_dir=args.train_dir,
             eval_tls=eval_tls,
             split=args.split,
             work_dir=args.work,
+            regime=args.regime,
             marks=args.marks,
             select_seed=args.seeds[0],
             confirm_seeds=args.seeds,
@@ -1382,7 +1418,7 @@ def main() -> int:
         )
         return 0
     if args.cmd == "eval-baseline":
-        _, eval_tls = REGIMES[args.regime]
+        _, eval_tls = resolve_regime(args.regime)
         s = eval_policy(
             eval_tls=eval_tls,
             split=args.split,
@@ -1390,6 +1426,7 @@ def main() -> int:
             out_dir=args.out,
             work_dir=args.work,
             workers=args.workers,
+            regime=args.regime,
             baseline_policy=args.policy,
             limit=args.limit,
             until=args.until,
@@ -1399,7 +1436,7 @@ def main() -> int:
         print(json.dumps(s, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "eval-mark":
-        _, eval_tls = REGIMES[args.regime]
+        _, eval_tls = resolve_regime(args.regime)
         s = eval_policy(
             eval_tls=eval_tls,
             split=args.split,
@@ -1407,6 +1444,7 @@ def main() -> int:
             out_dir=args.out,
             work_dir=args.work,
             workers=args.workers,
+            regime=args.regime,
             mark_dir=args.mark_dir,
             allow_locked_test=args.allow_locked_test,
             limit=args.limit,
