@@ -115,6 +115,7 @@ def compare_step2c(
         "poc4_zero12": {},
         "scratch12_raw": {},
         "scratch12_stab": {},
+        "scratch12_stab_shield": {},
         "ft12": {},
         "ft12_shield": {},
         "summaries": {},
@@ -124,6 +125,8 @@ def compare_step2c(
     poc4_runs: dict[int, list[dict]] = {}
     ft12_runs: dict[int, list[dict]] = {}
     ft12_sh_runs: dict[int, list[dict]] = {}
+    stab12_runs_by_seed: dict[int, list[dict]] = {}
+    stab12_sh_runs_by_seed: dict[int, list[dict]] = {}
 
     for seed in (42, 43, 44):
         # Baseline 4-TLS GNN zero-shot from Step 2-A / 2-B
@@ -149,19 +152,41 @@ def compare_step2c(
             hrs = _train_hours((step2c_root, f"gnn_ft12_120_s{seed}"))
             report["ft12_shield"][str(seed)] = _summarize_with_peak(fs_runs, f"4→12 FT GNN 120판 s{seed} + 쉴드", f"+{hrs} (12곳)")
 
-    # Scratch 12-TLS raw (Step 2-B) & stabilized (Step 2-C)
+        # Step 2-C/2-D Stabilized 12-TLS Scratch 250ep (3 seeds: 42, 43, 44)
+        st_runs = _load_runs(step2c_root / f"gnn_scratch12_stab_250_s{seed}/eval12_{split}")
+        if st_runs:
+            stab12_runs_by_seed[seed] = st_runs
+            hrs_st = _train_hours((step2c_root, f"gnn_scratch12_stab_250_s{seed}"))
+            report["scratch12_stab"][str(seed)] = _summarize_with_peak(
+                st_runs, f"12곳 안정화 GNN 250판 s{seed}", f"{hrs_st} (12곳)"
+            )
+            if seed in poc4_runs:
+                report["pairwise"][f"scratch12_stab_s{seed}_vs_poc4_zero12_s{seed}"] = _paired_net_gain(st_runs, poc4_runs[seed])
+            if seed in ft12_runs:
+                report["pairwise"][f"scratch12_stab_s{seed}_vs_ft12_s{seed}"] = _paired_net_gain(st_runs, ft12_runs[seed])
+
+        st_sh_runs = _load_runs(step2c_root / f"gnn_scratch12_stab_250_s{seed}/eval12_shield_{split}")
+        if st_sh_runs:
+            stab12_sh_runs_by_seed[seed] = st_sh_runs
+            hrs_st = _train_hours((step2c_root, f"gnn_scratch12_stab_250_s{seed}"))
+            report["scratch12_stab_shield"][str(seed)] = _summarize_with_peak(
+                st_sh_runs, f"12곳 안정화 GNN 250판 s{seed} + 쉴드", f"{hrs_st} (12곳)"
+            )
+
+    # Scratch 12-TLS raw (Step 2-B)
     raw12_runs = _load_runs(s2b / f"gnn_all12_250_s42/eval12_{split}")
     if raw12_runs:
         hrs_raw = _train_hours((s2b, "gnn_all12_250_s42"))
         report["scratch12_raw"]["42"] = _summarize_with_peak(raw12_runs, "12곳 처음부터 GNN 250판 (기존 raw s42)", f"{hrs_raw} (12곳)")
 
-    stab12_runs = _load_runs(step2c_root / f"gnn_scratch12_stab_250_s42/eval12_{split}")
-    if stab12_runs:
-        hrs_st = _train_hours((step2c_root, "gnn_scratch12_stab_250_s42"))
-        report["scratch12_stab"]["42"] = _summarize_with_peak(stab12_runs, "12곳 처음부터 GNN 250판 (안정화 s42)", f"{hrs_st} (12곳)")
-
     # Multi-seed summaries
-    for key, bucket in (("poc4_zero12", report["poc4_zero12"]), ("ft12", report["ft12"]), ("ft12_shield", report["ft12_shield"])):
+    for key, bucket in (
+        ("poc4_zero12", report["poc4_zero12"]),
+        ("ft12", report["ft12"]),
+        ("ft12_shield", report["ft12_shield"]),
+        ("scratch12_stab", report["scratch12_stab"]),
+        ("scratch12_stab_shield", report["scratch12_stab_shield"]),
+    ):
         rows = list(bucket.values())
         if rows:
             report["summaries"][key] = _multiseed_agg(rows)
@@ -171,14 +196,18 @@ def compare_step2c(
         report["pairwise"]["ft12_vs_poc4_zero12_multiseed"] = _paired_multiseed_gain(ft12_runs, poc4_runs)
     if ft12_sh_runs and ft12_runs:
         report["pairwise"]["ft12_shield_vs_ft12_multiseed"] = _paired_multiseed_gain(ft12_sh_runs, ft12_runs)
+    if stab12_runs_by_seed and poc4_runs:
+        report["pairwise"]["scratch12_stab_vs_poc4_zero12_multiseed"] = _paired_multiseed_gain(stab12_runs_by_seed, poc4_runs)
+    if stab12_runs_by_seed and ft12_runs:
+        report["pairwise"]["scratch12_stab_vs_ft12_multiseed"] = _paired_multiseed_gain(stab12_runs_by_seed, ft12_runs)
+    if stab12_sh_runs_by_seed and stab12_runs_by_seed:
+        report["pairwise"]["scratch12_stab_shield_vs_unshielded_multiseed"] = _paired_multiseed_gain(stab12_sh_runs_by_seed, stab12_runs_by_seed)
     if 42 in ft12_runs and raw12_runs:
         report["pairwise"]["ft12_s42_vs_scratch12_raw_s42"] = _paired_net_gain(ft12_runs[42], raw12_runs)
-    if 42 in ft12_runs and stab12_runs:
-        report["pairwise"]["ft12_s42_vs_scratch12_stab_s42"] = _paired_net_gain(ft12_runs[42], stab12_runs)
-    if stab12_runs and raw12_runs:
-        report["pairwise"]["scratch12_stab_s42_vs_scratch12_raw_s42"] = _paired_net_gain(stab12_runs, raw12_runs)
-    if stab12_runs and 42 in poc4_runs:
-        report["pairwise"]["scratch12_stab_s42_vs_poc4_zero12_s42"] = _paired_net_gain(stab12_runs, poc4_runs[42])
+    if 42 in ft12_runs and 42 in stab12_runs_by_seed:
+        report["pairwise"]["ft12_s42_vs_scratch12_stab_s42"] = _paired_net_gain(ft12_runs[42], stab12_runs_by_seed[42])
+    if 42 in stab12_runs_by_seed and raw12_runs:
+        report["pairwise"]["scratch12_stab_s42_vs_scratch12_raw_s42"] = _paired_net_gain(stab12_runs_by_seed[42], raw12_runs)
 
     # Markdown generation
     ref_vw = 99.40
@@ -239,8 +268,6 @@ def compare_step2c(
 
     if "42" in report["scratch12_raw"]:
         md.append(_fmt_row(report["scratch12_raw"]["42"]))
-    if "42" in report["scratch12_stab"]:
-        md.append(_fmt_row(report["scratch12_stab"]["42"]))
 
     for seed in ("42", "43", "44"):
         if seed in report["ft12"]:
@@ -253,6 +280,18 @@ def compare_step2c(
             md.append(_fmt_row(report["ft12_shield"][seed]))
     if "ft12_shield" in report["summaries"] and report["summaries"]["ft12_shield"]["n_seeds"] > 1:
         md.append(_fmt_agg("4→12 FT 120판 + 보행-안전 쉴드 평균", report["summaries"]["ft12_shield"]))
+
+    for seed in ("42", "43", "44"):
+        if seed in report["scratch12_stab"]:
+            md.append(_fmt_row(report["scratch12_stab"][seed]))
+    if "scratch12_stab" in report["summaries"] and report["summaries"]["scratch12_stab"]["n_seeds"] > 1:
+        md.append(_fmt_agg("12곳 안정화 GNN 250판 평균", report["summaries"]["scratch12_stab"]))
+
+    for seed in ("42", "43", "44"):
+        if seed in report["scratch12_stab_shield"]:
+            md.append(_fmt_row(report["scratch12_stab_shield"][seed]))
+    if "scratch12_stab_shield" in report["summaries"] and report["summaries"]["scratch12_stab_shield"]["n_seeds"] > 1:
+        md.append(_fmt_agg("12곳 안정화 GNN 250판 + 보행-안전 쉴드 평균", report["summaries"]["scratch12_stab_shield"]))
 
     if report["pairwise"]:
         md += ["", "## 2. 핵심 짝지음 95% 신뢰구간 (도로망 조각 평균, 양수 = 앞 정책이 더 빠름)", ""]

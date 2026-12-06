@@ -198,9 +198,11 @@ class Step2CCompareTest(unittest.TestCase):
             _mk_runs(s2a / "gnn_zero12_dev_eval", 71.0, 90.0, 44.0, p1=20)
             _mk_runs(s2b / "gnn_poc4_all_s43/eval12_dev_eval", 70.5, 92.0, 46.0, p1=18)
             _mk_runs(s2b / "gnn_poc4_all_s44/eval12_dev_eval", 71.2, 90.5, 43.0, p1=19)
-            # Raw vs Stabilized 12-TLS scratch
+            # Raw vs Stabilized 12-TLS scratch (3 seeds + shield)
             _mk_runs(s2b / "gnn_all12_250_s42/eval12_dev_eval", 69.0, 110.0, 110.0, p1=15)
-            _mk_runs(s2c / "gnn_scratch12_stab_250_s42/eval12_dev_eval", 69.2, 91.0, 45.0, p1=14)
+            for s, op, pk in [(42, 67.5, 86.5), (43, 67.8, 87.0), (44, 67.6, 86.8)]:
+                _mk_runs(s2c / f"gnn_scratch12_stab_250_s{s}/eval12_dev_eval", op, pk, 43.0, p1=14)
+                _mk_runs(s2c / f"gnn_scratch12_stab_250_s{s}/eval12_shield_dev_eval", op + 0.03, pk - 0.1, 43.0, p1=9, sh_ext=25)
             # 3-seed FT12 unshielded & shielded
             for s, op, pk in [(42, 68.8, 88.0), (43, 68.9, 88.5), (44, 69.1, 88.2)]:
                 _mk_runs(s2c / f"gnn_ft12_120_s{s}/eval12_dev_eval", op, pk, 41.0, p1=16)
@@ -209,12 +211,19 @@ class Step2CCompareTest(unittest.TestCase):
             rep, md = compare_step2c(s2c, step2b_root=s2b, step2a_root=s2a, step1_root=s1, split="dev_eval")
             self.assertEqual(rep["summaries"]["ft12"]["n_seeds"], 3)
             self.assertEqual(rep["summaries"]["ft12_shield"]["n_seeds"], 3)
+            self.assertEqual(rep["summaries"]["scratch12_stab"]["n_seeds"], 3)
+            self.assertEqual(rep["summaries"]["scratch12_stab_shield"]["n_seeds"], 3)
             self.assertEqual(rep["summaries"]["ft12_shield"]["ped_infeasible_total"], 0)
+            self.assertEqual(rep["summaries"]["scratch12_stab_shield"]["ped_infeasible_total"], 0)
+            self.assertLess(rep["summaries"]["scratch12_stab"]["network_vw_mean_s"], rep["summaries"]["ft12"]["network_vw_mean_s"])
             self.assertLess(rep["summaries"]["ft12"]["network_vw_mean_s"], rep["summaries"]["poc4_zero12"]["network_vw_mean_s"])
             self.assertLess(rep["summaries"]["ft12"]["peak_0928_08_mean_s"], rep["scratch12_raw"]["42"]["peak_0928_08"]["mean_s"])
-            self.assertLess(rep["summaries"]["ft12_shield"]["pet_lt_1_mean"], rep["summaries"]["ft12"]["pet_lt_1_mean"])
+            self.assertLess(rep["summaries"]["scratch12_stab_shield"]["pet_lt_1_mean"], rep["summaries"]["scratch12_stab"]["pet_lt_1_mean"])
             self.assertIn("ft12_s42_vs_scratch12_stab_s42", rep["pairwise"])
-            self.assertIn("4→12 커리큘럼 FT 120판 평균", md)
+            self.assertIn("scratch12_stab_vs_ft12_multiseed", rep["pairwise"])
+            self.assertIn("scratch12_stab_shield_vs_unshielded_multiseed", rep["pairwise"])
+            self.assertIn("12곳 안정화 GNN 250판 평균", md)
+            self.assertIn("12곳 안정화 GNN 250판 + 보행-안전 쉴드 평균", md)
 
 
 if __name__ == "__main__":
