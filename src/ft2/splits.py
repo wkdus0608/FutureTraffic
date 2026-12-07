@@ -79,6 +79,9 @@ def split_windows(split: str, *, allow_locked_test: bool = False) -> list[tuple[
     elif split == "poc_screen":
         # Both screen days (Sat 0820 + Tue 0823) x 7 representative hours = 14 windows
         return [(d, h) for d in SCREEN_DATES for h in POC_HOURS_REPRESENTATIVE]
+    elif split == "dev_stress":
+        # Both dev_eval days (Sat 0813 + Wed 0928) x 7 representative hours (incl. 09-28 08h peak) = 14 windows
+        return [(d, h) for d in DEV_EVAL_DATES for h in POC_HOURS_REPRESENTATIVE]
     else:
         raise ValueError(f"Unknown split: {split!r}")
     return [(d, h) for d in dates for h in HOURS_23]

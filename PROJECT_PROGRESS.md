@@ -400,3 +400,24 @@
      - `scratch15_stab`도 `kl_stop = 3/32`로 `e100 79.14 → e150 77.05 → e200 76.07 → e250 74.60초` 단조 수렴·후기 붕괴 0%·충돌 0건 달성.
   4. **15곳 V3 보행-안전 쉴드 검증**: 3개 평가(0판 `s44`·FT `s44`·Scratch `s42`) 전원 **`ped_infeasible = 0`**, `PET<0` 감축(`2→1`, `1→0`, `2→1`), `PET<1` 대폭 감축(`zero15 s44: 69→40 −42%`, `scratch15 s42: 60→44 −27%`), 지연 차이 `0.08~0.20초` 수준.
 - **다음 단계**: Step 3 (부천 15곳 V3 확장) 완전 통과 → 마지막 **Step 4 (봉인 시험 4일 `08-10 · 08-21 · 09-10 · 10-28` 1회 최종 블라인드 채점 · 현실 흔들기 강건성 · ONNX CPU 추론 지연 · Attention/GNN 시각화 & 포트폴리오 마감)** 진입 준비 완료. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
+
+## 402. 2026-12-07 [사용자: Step 4-A 진행 승인 / Antigravity] Step 4-A 봉인 4일 최종 블라인드 테스트 & 현실 스트레스 강건성 엔진·Colab 3노트북 완성 (실행 대기)
+
+- **배경 및 무결성 감사**:
+  - 봉인 4일(`20220810` 수/평일 · `20220821` 일/주말 · `20220910` 토/추석 · `20221028` 금/평일첨두 — 총 **92조각**, 학습·선정·규칙 산출에서 완전 배제)에 대해 `network12_manifest.json` 동일 규격(`--uturn drop --background 0.8 --roads corridor --origins chains`, `depart_fix=False`)으로 하루 수요 경로를 생성·검증(총 913,816대: `0810` 252,630 · `0821` 200,079 · `0910` 179,554 · `1028` 281,553)하고 Google Drive `FutureTraffic_locked4_demand.zip`(9.63 MB)으로 패키징 완료.
+  - 4일 전체 12개 교차로 실제 신호 프로그램 및 92조각 `handover_of` 무결성 100% 통과, 기존 1단계 최종 `M2 (p2s43e1500)` 가중치(`eq12_p2/train/seed_43/marks/e1500/model.npz`, SHA `514d1dfc3928`) 및 2단계 4곳/12곳 저장판 5종 전원 Drive 실재·로드 확인.
+- **구현 내용 (잠긴 `eq12_*`·`network_*`·`focused_*`·`explore_*` 무수정)**:
+  - `src/ft2/splits.py`: 스트레스 테스트용 층화 대표 14조각 분할 `dev_stress` (`20220813 · 20220928` × `03·07·08·12·17·18·21시`, 첨두 `09-28 08시` 포함) 추가.
+  - `src/ft2/shield.py`: 극심한 정체/하류 포화 지속 시(`persist_ticks=6`) 교차로 단위로 주기식 고정신호(`ec.cycle_chooser`, 모든 안전 규칙 `allowed` 내)로 부드럽게 전환·히스테리시스 복귀하는 `CongestionFallbackGuard` 추가 (`fallback_triggers` / `fallback_decisions` 기록).
+  - `src/ft2/step4_eval.py`: Step 4 통합 평가기 구현:
+    - `use_13d_rules`: 누수 0% **13일 규칙(`config/ft2_rules_13d_v1.json`, `201306 g2=17초`)**을 모든 정책에 동일 적용.
+    - `extra_metrics_and_emissions`: SUMO 1.27.1 `--device.emissions.probability 1.0 --device.emissions.deterministic true --emissions.volumetric-fuel true`(궤적 무변화 실증 확인) 활성화 및 차량 단위 **`p50/p90/p95/p99` 지연 · 도착률(`throughput_pct`) · SUMO HBEFA CO₂(kg) · 연료(L)** 자동 추출.
+    - `stress_route_perturbation` & `NoisyDownstreamMeter`: **수요 +25% 급증(`demand_plus25`)**, **검지기 20% 결측+노이즈(`sensor_drop20`, 평가용 실측 `state/records` 무손상)**, **운전자 행태 변화(`driver_shift`: `σ=0.5, τ=1.25, minGap=3.0, accel=2.1/1.1, speedFactor=normc(0.95,0.10,0.75,1.15)`)** 3종 스트레스 구현.
+    - `fixc` 포함 전 정책(`fixc · queue_first · max_pressure · actuated · m2 · mark`) 통합 지원 및 `fixc` 포함 PET 기록 지원.
+  - `src/ft2/step4_compare.py`: 봉인 4일 최종 성적표(`step4_blind_locked_test.{md,json}`, **날짜 군집 95% t-CI `df=3`** & **92조각 대응 95% t-CI `df=91`** · 4일 날짜별 분해 · CO₂/p95/도착률/PET 통합) 및 스트레스 보고서(`step4_stress_dev_eval.{md,json}`) 자동 생성기.
+  - `src/ft2/make_step4_notebooks.py` & Colab 3런타임 무수정 노트북 3종 생성·Drive 복사 완료 (`ft2_step4/` 사전 생성):
+    1. `FT2_Step4_1_Blind_Baselines_M2.ipynb` (~5.5~6.0h, 736판): 봉인 4일 `EQ12FIXC(+PET) · Queue-First · Max-Pressure · 1단계 M2(+PET)` (각 92조각 × 2 seeds = 184판).
+    2. `FT2_Step4_2_Blind_FT2_Champions.ipynb` (~6.0~6.5h, 736판): 봉인 4일 `4곳 Attn s42(0판) · 4곳 GNN s42(0판) · 12곳 챔피언 s42+쉴드(+PET) · 12곳 챔피언 s43+쉴드(+PET)`.
+    3. `FT2_Step4_3_Blind_Shield_and_Stress.ipynb` (~6.0~6.5h, 732판): 봉인 4일 `12곳 챔피언 s44+쉴드(+PET)`(3-Seed 552판 완성) & `s44 무쉴드(+PET)`(봉인 4일 쉴드 대조) + 현실 스트레스 3종(`dev_stress` 14조각 × 2 seeds = 28판 × 13조합 = 364판).
+- **단위 테스트**: `tests/test_ft2_step4.py` 9종 추가, 전체 FT2 테스트 **41/41 통과(4.27초)**. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정; 본 절은 실행 준비 기록이며 봉인 4일 결과는 Colab 완료 후 별도 기록 예정)*
+
