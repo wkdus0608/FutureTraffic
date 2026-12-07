@@ -50,6 +50,14 @@ STEP4_CELL_2 = COMMON_CELL_2[:-1] + [
     "    assert p.exists() and p.stat().st_size > 1_000_000, f'봉인 날짜 경로 파일 누락: {p}'",
     "print('Verified sealed 4-day demand routes (20220810, 20220821, 20220910, 20221028)!')",
     "",
+    "# Step 3 단위 테스트(net15)도 함께 통과하도록 15곳 지도가 Drive에 있으면 추출",
+    "V3_ZIP = DRIVE / 'FutureTraffic_EQ12S15V3_patch.zip'",
+    "NET15_REL = 'results/explore/eq12_20261118/n13/net15.net.xml'",
+    "if V3_ZIP.exists() and not (REPO / NET15_REL).exists():",
+    "    with zipfile.ZipFile(V3_ZIP) as z:",
+    "        (REPO / NET15_REL).parent.mkdir(parents=True, exist_ok=True)",
+    "        (REPO / NET15_REL).write_bytes(z.read(NET15_REL))",
+    "",
     COMMON_CELL_2[-1],
 ]
 

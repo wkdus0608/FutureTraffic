@@ -306,21 +306,24 @@ class TestStep4CompareAndNotebooks(unittest.TestCase):
             self.assertIn("비상폴백", s_md)
 
     def test_step4_notebooks_generate_and_parse(self):
-        from ft2.make_step4_notebooks import main as gen_nb
+        from unittest.mock import patch
+        import ft2.make_step4_notebooks as nb_mod
 
-        self.assertEqual(gen_nb(), 0)
-        for name in (
-            "FT2_Step4_1_Blind_Baselines_M2.ipynb",
-            "FT2_Step4_2_Blind_FT2_Champions.ipynb",
-            "FT2_Step4_3_Blind_Shield_and_Stress.ipynb",
-        ):
-            p = PROJECT / "notebooks" / name
-            self.assertTrue(p.exists(), f"Missing notebook: {p}")
-            nb = json.loads(p.read_text(encoding="utf-8"))
-            code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
-            self.assertGreaterEqual(len(code_cells), 5)
-            for idx, cell in enumerate(code_cells):
-                ast.parse("".join(cell["source"]), filename=f"{name}:cell{idx}")
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(nb_mod, "NB_DIR", Path(td)):
+                self.assertEqual(nb_mod.main(), 0)
+                for name in (
+                    "FT2_Step4_1_Blind_Baselines_M2.ipynb",
+                    "FT2_Step4_2_Blind_FT2_Champions.ipynb",
+                    "FT2_Step4_3_Blind_Shield_and_Stress.ipynb",
+                ):
+                    p = Path(td) / name
+                    self.assertTrue(p.exists(), f"Missing generated notebook: {p}")
+                    nb = json.loads(p.read_text(encoding="utf-8"))
+                    code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+                    self.assertGreaterEqual(len(code_cells), 5)
+                    for idx, cell in enumerate(code_cells):
+                        ast.parse("".join(cell["source"]), filename=f"{name}:cell{idx}")
 
 
 if __name__ == "__main__":

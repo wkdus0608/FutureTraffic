@@ -55,6 +55,10 @@ class V3FifteenRegimeTest(unittest.TestCase):
     def tearDown(self):
         ensure_map_env("all12")
 
+    @unittest.skipUnless(
+        (ROOT / "results/explore/eq12_20261118/n13/net15.net.xml").exists(),
+        "net15.net.xml not unpacked in 12-TLS-only runtime",
+    )
     def test_v3_15_install_graph_shield_gnn_zeroshot_and_clean_restore(self):
         self.assertEqual(len(ec.TLS), 12)
         tr_tls, ev_tls = resolve_regime("v3_15")
