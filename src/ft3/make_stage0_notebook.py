@@ -68,7 +68,7 @@ FT3_COMMON_CELL_1 = [
 FT3_COMMON_CELL_2 = COMMON_CELL_2[:-1] + [
     "",
     "# FT3 Stage 0 단위 + 실SUMO(libsumo) 동등성 테스트 통과 확인",
-    "run_cmd([sys.executable, '-m', 'unittest', 'tests/test_ft3_stage0.py', '-v'])",
+    "run_cmd([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_ft3_stage0.py', '-v'])",
 ]
 
 
