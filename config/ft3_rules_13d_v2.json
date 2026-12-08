@@ -1,0 +1,2037 @@
+{
+  "schema": "FT3_RULES_13D_V2",
+  "dates": [
+    "20220811",
+    "20220812",
+    "20220814",
+    "20220819",
+    "20220820",
+    "20220822",
+    "20220823",
+    "20220906",
+    "20220907",
+    "20220909",
+    "20220911",
+    "20220926",
+    "20221030"
+  ],
+  "excluded_dates": [
+    "20220810",
+    "20220813",
+    "20220821",
+    "20220910",
+    "20220928",
+    "20221028"
+  ],
+  "scope_note": "All 4 operating rules (min_green, crosswalk_max_wait, vehicle_max_wait, all_red_pet1) derived strictly from 13 train+screen dates. Zero dev_eval or locked_test leakage.",
+  "comparison_vs_legacy": {
+    "min_green_diffs_vs_19d": [
+      {
+        "tls": "201306",
+        "phase": "g2",
+        "days19_s": 18,
+        "days13_s": 17,
+        "p01_13d": 17.0
+      }
+    ],
+    "crosswalk_diffs_vs_19d": [],
+    "vehicle_wait_diffs_vs_15d": [
+      {
+        "tls": "201330",
+        "days15_s": 155,
+        "days13_s": 160,
+        "p99_13d": 156.0
+      },
+      {
+        "tls": "204820",
+        "days15_s": 170,
+        "days13_s": 175,
+        "p99_13d": 171.0
+      }
+    ],
+    "all_red_diffs_vs_15d": [
+      {
+        "tls": "201300",
+        "transition": "0>3",
+        "days15_s": 1,
+        "days13_s": 0,
+        "pet_min_15d": 0.06,
+        "pet_min_13d": 2.07
+      },
+      {
+        "tls": "201330",
+        "transition": "0>2",
+        "days15_s": 1,
+        "days13_s": 0,
+        "pet_min_15d": 0.94,
+        "pet_min_13d": 1.0
+      },
+      {
+        "tls": "201330",
+        "transition": "3>1",
+        "days15_s": 2,
+        "days13_s": 1,
+        "pet_min_15d": -0.16,
+        "pet_min_13d": 0.78
+      },
+      {
+        "tls": "204920",
+        "transition": "1>2",
+        "days15_s": 3,
+        "days13_s": 1,
+        "pet_min_15d": -1.55,
+        "pet_min_13d": 0.21
+      }
+    ],
+    "fixc_13d_runs_used": 299,
+    "pet_13d_neighbor_runs_used": 598,
+    "pet_13d_seokcheon_runs_used": 598
+  },
+  "tls": {
+    "201292": {
+      "greens": [
+        "grrrgGGGgrrrgrrr",
+        "gGGrgrrrgGGrgrrr",
+        "grrGgrrrgrrGgrrr",
+        "grrrgrrrgrrrgGGG"
+      ],
+      "phase_min_rule_s": [
+        23,
+        23,
+        15,
+        23
+      ],
+      "phase_min_s": [
+        23,
+        22,
+        10,
+        21
+      ],
+      "crosswalks": {
+        "leg081": {
+          "legs": [
+            "leg081"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 16.0,
+          "p99_s": 99.0,
+          "max_wait_s": 100,
+          "n": 8251,
+          "max_s": 496
+        },
+        "leg170+leg350": {
+          "legs": [
+            "leg170",
+            "leg350"
+          ],
+          "phases": [
+            1
+          ],
+          "length_m": 16.0,
+          "p99_s": 126.0,
+          "max_wait_s": 130,
+          "n": 8235,
+          "max_s": 570
+        },
+        "leg259": {
+          "legs": [
+            "leg259"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 16.0,
+          "p99_s": 113.0,
+          "max_wait_s": 115,
+          "n": 8238,
+          "max_s": 516
+        }
+      },
+      "vehicle_max_wait_s": 120,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 24.0,
+        "0.9": 90.0,
+        "0.95": 102.0,
+        "0.99": 116.0,
+        "0.999": 284.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.14,
+          "transitions": 4308,
+          "with_conflict": 2096,
+          "blocked": 0
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.46,
+          "transitions": 1980,
+          "with_conflict": 710,
+          "blocked": 0
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.43,
+          "transitions": 9412,
+          "with_conflict": 3803,
+          "blocked": 0
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.49,
+          "transitions": 6237,
+          "with_conflict": 4599,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.21,
+          "transitions": 2566,
+          "with_conflict": 2201,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.74,
+          "transitions": 5684,
+          "with_conflict": 5005,
+          "blocked": 1
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.35,
+          "transitions": 2877,
+          "with_conflict": 2101,
+          "blocked": 4
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.12,
+          "transitions": 3484,
+          "with_conflict": 2812,
+          "blocked": 2
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.6,
+          "transitions": 767,
+          "with_conflict": 665,
+          "blocked": 0
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.51,
+          "transitions": 6463,
+          "with_conflict": 3940,
+          "blocked": 0
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.78,
+          "transitions": 6839,
+          "with_conflict": 5508,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.38,
+          "transitions": 2568,
+          "with_conflict": 1842,
+          "blocked": 0
+        }
+      }
+    },
+    "201293": {
+      "greens": [
+        "gGGrgrrrrgGGrgrrr",
+        "grrGgrrrrgrrGgrrr",
+        "grrrgGGGrgrrrgGGr",
+        "grrrgrrrGgrrrgrrG"
+      ],
+      "phase_min_rule_s": [
+        27,
+        15,
+        27,
+        15
+      ],
+      "phase_min_s": [
+        27,
+        13,
+        22,
+        15
+      ],
+      "crosswalks": {
+        "leg162+leg350": {
+          "legs": [
+            "leg162",
+            "leg350"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 19.2,
+          "p99_s": 143.0,
+          "max_wait_s": 145,
+          "n": 6311,
+          "max_s": 540
+        },
+        "leg079+leg259": {
+          "legs": [
+            "leg079",
+            "leg259"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 19.2,
+          "p99_s": 165.0,
+          "max_wait_s": 165,
+          "n": 6298,
+          "max_s": 589
+        }
+      },
+      "vehicle_max_wait_s": 150,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 20.0,
+        "0.9": 106.0,
+        "0.95": 124.0,
+        "0.99": 149.0,
+        "0.999": 378.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.66,
+          "transitions": 5300,
+          "with_conflict": 3858,
+          "blocked": 2
+        },
+        "0>2": {
+          "pet1": 5,
+          "pet1_5": 5,
+          "pet_min": -3.5,
+          "transitions": 5258,
+          "with_conflict": 4161,
+          "blocked": 9
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.86,
+          "transitions": 2991,
+          "with_conflict": 2132,
+          "blocked": 2
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.68,
+          "transitions": 2503,
+          "with_conflict": 2163,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.36,
+          "transitions": 6197,
+          "with_conflict": 3677,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.94,
+          "transitions": 1217,
+          "with_conflict": 1011,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.54,
+          "transitions": 5118,
+          "with_conflict": 3074,
+          "blocked": 2
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 3.14,
+          "transitions": 3572,
+          "with_conflict": 1483,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 3.98,
+          "transitions": 4725,
+          "with_conflict": 2460,
+          "blocked": 0
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.11,
+          "transitions": 5912,
+          "with_conflict": 3114,
+          "blocked": 7
+        },
+        "3>1": {
+          "pet1": 2,
+          "pet1_5": 2,
+          "pet_min": -0.08,
+          "transitions": 739,
+          "with_conflict": 395,
+          "blocked": 1
+        },
+        "3>2": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.76,
+          "transitions": 2176,
+          "with_conflict": 939,
+          "blocked": 1
+        }
+      }
+    },
+    "201300": {
+      "greens": [
+        "gGGrgrrrrgGGrgrrrr",
+        "grrGgrrrrgrrGgrrrr",
+        "grrrgGGrrgrrrgGGrr",
+        "grrrgrrGggrrrgrrGg"
+      ],
+      "phase_min_rule_s": [
+        30,
+        15,
+        23,
+        15
+      ],
+      "phase_min_s": [
+        30,
+        15,
+        23,
+        14
+      ],
+      "crosswalks": {
+        "leg169+leg349": {
+          "legs": [
+            "leg169",
+            "leg349"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 22.4,
+          "p99_s": 101.0,
+          "max_wait_s": 105,
+          "n": 8245,
+          "max_s": 394
+        },
+        "leg079+leg259": {
+          "legs": [
+            "leg079",
+            "leg259"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 16.0,
+          "p99_s": 110.0,
+          "max_wait_s": 110,
+          "n": 8243,
+          "max_s": 406
+        }
+      },
+      "vehicle_max_wait_s": 120,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 11.0,
+        "0.9": 83.0,
+        "0.95": 95.0,
+        "0.99": 119.0,
+        "0.999": 182.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.12,
+          "transitions": 5488,
+          "with_conflict": 3225,
+          "blocked": 0
+        },
+        "0>2": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.79,
+          "transitions": 6753,
+          "with_conflict": 4001,
+          "blocked": 0
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.07,
+          "transitions": 3049,
+          "with_conflict": 1510,
+          "blocked": 0
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.45,
+          "transitions": 4454,
+          "with_conflict": 3668,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.37,
+          "transitions": 6025,
+          "with_conflict": 5718,
+          "blocked": 3
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.21,
+          "transitions": 361,
+          "with_conflict": 320,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.14,
+          "transitions": 3863,
+          "with_conflict": 2997,
+          "blocked": 21
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.23,
+          "transitions": 4395,
+          "with_conflict": 3610,
+          "blocked": 6
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.28,
+          "transitions": 8022,
+          "with_conflict": 6003,
+          "blocked": 12
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.74,
+          "transitions": 7140,
+          "with_conflict": 5217,
+          "blocked": 2
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.79,
+          "transitions": 934,
+          "with_conflict": 812,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.39,
+          "transitions": 3319,
+          "with_conflict": 2692,
+          "blocked": 1
+        }
+      }
+    },
+    "201301": {
+      "greens": [
+        "grrrgGGGggrrrgrrr",
+        "gGGrgrrrrgGGrgrrr",
+        "grrGgrrrrgrrGgrrr",
+        "grrrgrrrrgrrrgGGG"
+      ],
+      "phase_min_rule_s": [
+        23,
+        23,
+        15,
+        23
+      ],
+      "phase_min_s": [
+        23,
+        23,
+        11,
+        17
+      ],
+      "crosswalks": {
+        "leg075": {
+          "legs": [
+            "leg075"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 16.0,
+          "p99_s": 95.0,
+          "max_wait_s": 95,
+          "n": 8251,
+          "max_s": 395
+        },
+        "leg169+leg349": {
+          "legs": [
+            "leg169",
+            "leg349"
+          ],
+          "phases": [
+            1
+          ],
+          "length_m": 16.0,
+          "p99_s": 112.0,
+          "max_wait_s": 115,
+          "n": 8237,
+          "max_s": 410
+        },
+        "leg260": {
+          "legs": [
+            "leg260"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 16.0,
+          "p99_s": 132.0,
+          "max_wait_s": 135,
+          "n": 8242,
+          "max_s": 428
+        }
+      },
+      "vehicle_max_wait_s": 125,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 35.0,
+        "0.9": 96.0,
+        "0.95": 104.0,
+        "0.99": 124.0,
+        "0.999": 219.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.28,
+          "transitions": 11476,
+          "with_conflict": 4579,
+          "blocked": 2
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.46,
+          "transitions": 1551,
+          "with_conflict": 631,
+          "blocked": 1
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.2,
+          "transitions": 3698,
+          "with_conflict": 983,
+          "blocked": 1
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.67,
+          "transitions": 4677,
+          "with_conflict": 3185,
+          "blocked": 2
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.07,
+          "transitions": 5314,
+          "with_conflict": 3974,
+          "blocked": 2
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.49,
+          "transitions": 6032,
+          "with_conflict": 4299,
+          "blocked": 19
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.64,
+          "transitions": 1874,
+          "with_conflict": 1141,
+          "blocked": 2
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.56,
+          "transitions": 1347,
+          "with_conflict": 1230,
+          "blocked": 1
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.51,
+          "transitions": 4933,
+          "with_conflict": 3082,
+          "blocked": 0
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.03,
+          "transitions": 9895,
+          "with_conflict": 4763,
+          "blocked": 1
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.78,
+          "transitions": 3219,
+          "with_conflict": 2220,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.14,
+          "transitions": 1451,
+          "with_conflict": 932,
+          "blocked": 0
+        }
+      }
+    },
+    "201305": {
+      "greens": [
+        "gGGGGGrrgrrrgGGGGGrrgrrr",
+        "grrrrrGggrrrgrrrrrGggrrr",
+        "grrrrrrggGGGgrrrrrrrgrrr",
+        "grrrrrrrgrrrgrrrrrrrgGGg"
+      ],
+      "phase_min_rule_s": [
+        27,
+        15,
+        46,
+        46
+      ],
+      "phase_min_s": [
+        27,
+        15,
+        43,
+        43
+      ],
+      "crosswalks": {
+        "leg170+leg349": {
+          "legs": [
+            "leg170",
+            "leg349"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 19.2,
+          "p99_s": 132.0,
+          "max_wait_s": 135,
+          "n": 5647,
+          "max_s": 535
+        },
+        "leg074": {
+          "legs": [
+            "leg074"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 38.4,
+          "p99_s": 164.0,
+          "max_wait_s": 165,
+          "n": 5652,
+          "max_s": 572
+        },
+        "leg259": {
+          "legs": [
+            "leg259"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 38.4,
+          "p99_s": 163.0,
+          "max_wait_s": 165,
+          "n": 5647,
+          "max_s": 571
+        }
+      },
+      "vehicle_max_wait_s": 150,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 0.0,
+        "0.9": 104.0,
+        "0.95": 117.0,
+        "0.99": 150.0,
+        "0.999": 215.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.61,
+          "transitions": 3984,
+          "with_conflict": 3479,
+          "blocked": 52
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.35,
+          "transitions": 2240,
+          "with_conflict": 1789,
+          "blocked": 18
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.05,
+          "transitions": 4096,
+          "with_conflict": 3436,
+          "blocked": 26
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.54,
+          "transitions": 1162,
+          "with_conflict": 1053,
+          "blocked": 8
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.71,
+          "transitions": 2905,
+          "with_conflict": 2444,
+          "blocked": 11
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.51,
+          "transitions": 2506,
+          "with_conflict": 2088,
+          "blocked": 1
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.91,
+          "transitions": 5388,
+          "with_conflict": 2379,
+          "blocked": 0
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.31,
+          "transitions": 1116,
+          "with_conflict": 429,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.45,
+          "transitions": 3736,
+          "with_conflict": 1501,
+          "blocked": 1
+        },
+        "3>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.89,
+          "transitions": 3841,
+          "with_conflict": 2056,
+          "blocked": 9
+        },
+        "3>1": {
+          "pet1": 2,
+          "pet1_5": 3,
+          "pet_min": -0.82,
+          "transitions": 1446,
+          "with_conflict": 832,
+          "blocked": 3
+        },
+        "3>2": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.81,
+          "transitions": 5068,
+          "with_conflict": 2426,
+          "blocked": 3
+        }
+      }
+    },
+    "201306": {
+      "greens": [
+        "gGGrgrrrGGrrgrr",
+        "grrGgrrrrrGggrr",
+        "grrrgrrrrrrrgGG",
+        "grrrgGGgrrrrgrr"
+      ],
+      "phase_min_rule_s": [
+        20,
+        15,
+        23,
+        23
+      ],
+      "phase_min_s": [
+        20,
+        13,
+        17,
+        23
+      ],
+      "crosswalks": {
+        "leg169+leg349": {
+          "legs": [
+            "leg169",
+            "leg349"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 12.8,
+          "p99_s": 136.0,
+          "max_wait_s": 140,
+          "n": 6288,
+          "max_s": 529
+        },
+        "leg079+leg259": {
+          "legs": [
+            "leg079",
+            "leg259"
+          ],
+          "phases": [
+            2,
+            3
+          ],
+          "length_m": 16.0,
+          "p99_s": 106.0,
+          "max_wait_s": 110,
+          "n": 12607,
+          "max_s": 238
+        }
+      },
+      "vehicle_max_wait_s": 160,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 26.0,
+        "0.9": 118.0,
+        "0.95": 135.0,
+        "0.99": 160.0,
+        "0.999": 204.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.37,
+          "transitions": 4844,
+          "with_conflict": 2992,
+          "blocked": 0
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.9,
+          "transitions": 5708,
+          "with_conflict": 3914,
+          "blocked": 2
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.72,
+          "transitions": 2362,
+          "with_conflict": 1384,
+          "blocked": 0
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.09,
+          "transitions": 3235,
+          "with_conflict": 2242,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.87,
+          "transitions": 3701,
+          "with_conflict": 2967,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.62,
+          "transitions": 3101,
+          "with_conflict": 2438,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.75,
+          "transitions": 3926,
+          "with_conflict": 3366,
+          "blocked": 0
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.38,
+          "transitions": 2762,
+          "with_conflict": 2205,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.33,
+          "transitions": 4227,
+          "with_conflict": 2578,
+          "blocked": 0
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.0,
+          "transitions": 6060,
+          "with_conflict": 2873,
+          "blocked": 7
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.68,
+          "transitions": 2160,
+          "with_conflict": 785,
+          "blocked": 1
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.5,
+          "transitions": 1509,
+          "with_conflict": 273,
+          "blocked": 2
+        }
+      }
+    },
+    "201329": {
+      "greens": [
+        "grrrrgGGrrgrrrgGGrr",
+        "grrrrgrrGggrrrgrrGg",
+        "gGGrrgrrrrgGGrgrrrr",
+        "grrGggrrrrgrrGgrrrr"
+      ],
+      "phase_min_rule_s": [
+        23,
+        15,
+        30,
+        15
+      ],
+      "phase_min_s": [
+        23,
+        14,
+        30,
+        14
+      ],
+      "crosswalks": {
+        "leg080+leg259": {
+          "legs": [
+            "leg080",
+            "leg259"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 16.0,
+          "p99_s": 103.0,
+          "max_wait_s": 105,
+          "n": 8228,
+          "max_s": 419
+        },
+        "leg169+leg349": {
+          "legs": [
+            "leg169",
+            "leg349"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 22.4,
+          "p99_s": 108.0,
+          "max_wait_s": 110,
+          "n": 8225,
+          "max_s": 550
+        }
+      },
+      "vehicle_max_wait_s": 125,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 27.0,
+        "0.9": 86.0,
+        "0.95": 96.0,
+        "0.99": 123.0,
+        "0.999": 199.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.44,
+          "transitions": 6699,
+          "with_conflict": 4776,
+          "blocked": 7
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.22,
+          "transitions": 5860,
+          "with_conflict": 4966,
+          "blocked": 16
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.61,
+          "transitions": 4217,
+          "with_conflict": 3183,
+          "blocked": 6
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.11,
+          "transitions": 3556,
+          "with_conflict": 2668,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.17,
+          "transitions": 4873,
+          "with_conflict": 4211,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.19,
+          "transitions": 1272,
+          "with_conflict": 1150,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.42,
+          "transitions": 6701,
+          "with_conflict": 5051,
+          "blocked": 0
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.79,
+          "transitions": 1208,
+          "with_conflict": 636,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.33,
+          "transitions": 7117,
+          "with_conflict": 4687,
+          "blocked": 0
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.69,
+          "transitions": 6667,
+          "with_conflict": 5774,
+          "blocked": 8
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.09,
+          "transitions": 1641,
+          "with_conflict": 1483,
+          "blocked": 1
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.59,
+          "transitions": 4133,
+          "with_conflict": 3466,
+          "blocked": 6
+        }
+      }
+    },
+    "201330": {
+      "greens": [
+        "GGGGrrrrrrrGGGGrrrrrrr",
+        "rrrrGgrrrrrrrrrGgrrrrr",
+        "rrrrrrrrrrrrrrrrrGGGGg",
+        "rrrrrgGGGGgrrrrrrrrrrr"
+      ],
+      "phase_min_rule_s": [
+        23,
+        15,
+        36,
+        36
+      ],
+      "phase_min_s": [
+        23,
+        11,
+        36,
+        36
+      ],
+      "crosswalks": {
+        "leg174+leg351": {
+          "legs": [
+            "leg174",
+            "leg351"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 16.0,
+          "p99_s": 131.0,
+          "max_wait_s": 135,
+          "n": 5662,
+          "max_s": 536
+        },
+        "leg258": {
+          "legs": [
+            "leg258"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 28.8,
+          "p99_s": 163.5,
+          "max_wait_s": 165,
+          "n": 5649,
+          "max_s": 571
+        },
+        "leg075": {
+          "legs": [
+            "leg075"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 28.8,
+          "p99_s": 163.0,
+          "max_wait_s": 165,
+          "n": 5650,
+          "max_s": 571
+        }
+      },
+      "vehicle_max_wait_s": 160,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 26.0,
+        "0.9": 117.0,
+        "0.95": 126.0,
+        "0.99": 156.0,
+        "0.999": 292.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.29,
+          "transitions": 3360,
+          "with_conflict": 2855,
+          "blocked": 0
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.0,
+          "transitions": 4704,
+          "with_conflict": 4314,
+          "blocked": 3
+        },
+        "0>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.91,
+          "transitions": 2790,
+          "with_conflict": 2512,
+          "blocked": 0
+        },
+        "1>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.53,
+          "transitions": 2102,
+          "with_conflict": 1936,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.43,
+          "transitions": 2331,
+          "with_conflict": 2024,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.15,
+          "transitions": 1579,
+          "with_conflict": 1444,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.36,
+          "transitions": 2995,
+          "with_conflict": 1926,
+          "blocked": 53
+        },
+        "2>1": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.98,
+          "transitions": 1455,
+          "with_conflict": 904,
+          "blocked": 12
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.86,
+          "transitions": 6042,
+          "with_conflict": 3987,
+          "blocked": 95
+        },
+        "3>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.0,
+          "transitions": 5789,
+          "with_conflict": 3763,
+          "blocked": 0
+        },
+        "3>1": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.78,
+          "transitions": 1200,
+          "with_conflict": 756,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.46,
+          "transitions": 3433,
+          "with_conflict": 1968,
+          "blocked": 0
+        }
+      }
+    },
+    "204820": {
+      "greens": [
+        "grrGgrrrrrrrgrrGgrrrrrrr",
+        "grrrgGGGGGrrgrrrgGGGGGrr",
+        "grrrgrrrrrGggrrrgrrrrrGg",
+        "gGGrgrrrrrrrgGGrgrrrrrrr"
+      ],
+      "phase_min_rule_s": [
+        15,
+        33,
+        15,
+        46
+      ],
+      "phase_min_s": [
+        14,
+        33,
+        15,
+        46
+      ],
+      "crosswalks": {
+        "leg075+leg259": {
+          "legs": [
+            "leg075",
+            "leg259"
+          ],
+          "phases": [
+            1
+          ],
+          "length_m": 25.6,
+          "p99_s": 118.0,
+          "max_wait_s": 120,
+          "n": 6307,
+          "max_s": 172
+        },
+        "leg168+leg344": {
+          "legs": [
+            "leg168",
+            "leg344"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 38.4,
+          "p99_s": 154.0,
+          "max_wait_s": 155,
+          "n": 6317,
+          "max_s": 353
+        }
+      },
+      "vehicle_max_wait_s": 175,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 15.0,
+        "0.9": 103.0,
+        "0.95": 113.0,
+        "0.99": 171.0,
+        "0.999": 587.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.04,
+          "transitions": 6096,
+          "with_conflict": 5964,
+          "blocked": 16
+        },
+        "0>2": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.24,
+          "transitions": 352,
+          "with_conflict": 329,
+          "blocked": 1
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.2,
+          "transitions": 4056,
+          "with_conflict": 3643,
+          "blocked": 6
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.28,
+          "transitions": 3174,
+          "with_conflict": 3028,
+          "blocked": 10
+        },
+        "1>2": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.95,
+          "transitions": 6331,
+          "with_conflict": 5844,
+          "blocked": 5
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.29,
+          "transitions": 3703,
+          "with_conflict": 3576,
+          "blocked": 2
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.55,
+          "transitions": 2438,
+          "with_conflict": 2362,
+          "blocked": 13
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.27,
+          "transitions": 2241,
+          "with_conflict": 1916,
+          "blocked": 11
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.53,
+          "transitions": 3664,
+          "with_conflict": 3142,
+          "blocked": 1
+        },
+        "3>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.98,
+          "transitions": 4672,
+          "with_conflict": 3626,
+          "blocked": 1
+        },
+        "3>1": {
+          "pet1": 2,
+          "pet1_5": 2,
+          "pet_min": -0.42,
+          "transitions": 5227,
+          "with_conflict": 4269,
+          "blocked": 14
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.69,
+          "transitions": 1789,
+          "with_conflict": 1313,
+          "blocked": 0
+        }
+      }
+    },
+    "204822": {
+      "greens": [
+        "grrrgGGGGGGrrgrrrrgGGGGGrr",
+        "grrrgrrrrrrGggrrrrgrrrrrGg",
+        "gGGrgrrrrrrrrgGGrrgrrrrrrr",
+        "grrGgrrrrrrrrgrrGGgrrrrrrr"
+      ],
+      "phase_min_rule_s": [
+        27,
+        15,
+        46,
+        15
+      ],
+      "phase_min_s": [
+        27,
+        15,
+        45,
+        15
+      ],
+      "crosswalks": {
+        "leg085+leg260": {
+          "legs": [
+            "leg085",
+            "leg260"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 19.2,
+          "p99_s": 122.0,
+          "max_wait_s": 125,
+          "n": 6301,
+          "max_s": 516
+        },
+        "leg169+leg350": {
+          "legs": [
+            "leg169",
+            "leg350"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 38.4,
+          "p99_s": 155.0,
+          "max_wait_s": 155,
+          "n": 6286,
+          "max_s": 554
+        }
+      },
+      "vehicle_max_wait_s": 155,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 16.0,
+        "0.9": 100.0,
+        "0.95": 111.0,
+        "0.99": 152.0,
+        "0.999": 242.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.79,
+          "transitions": 5585,
+          "with_conflict": 5215,
+          "blocked": 6
+        },
+        "0>2": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.81,
+          "transitions": 5037,
+          "with_conflict": 4777,
+          "blocked": 4
+        },
+        "0>3": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.19,
+          "transitions": 2238,
+          "with_conflict": 2156,
+          "blocked": 1
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.27,
+          "transitions": 3733,
+          "with_conflict": 3456,
+          "blocked": 1
+        },
+        "1>2": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 3.68,
+          "transitions": 4422,
+          "with_conflict": 4021,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.56,
+          "transitions": 1338,
+          "with_conflict": 1283,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.5,
+          "transitions": 4553,
+          "with_conflict": 3457,
+          "blocked": 1
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.97,
+          "transitions": 2588,
+          "with_conflict": 1786,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 1.59,
+          "transitions": 4581,
+          "with_conflict": 3390,
+          "blocked": 1
+        },
+        "3>0": {
+          "pet1": 3,
+          "pet1_5": 3,
+          "pet_min": -1.04,
+          "transitions": 4825,
+          "with_conflict": 4763,
+          "blocked": 9
+        },
+        "3>1": {
+          "pet1": 3,
+          "pet1_5": 3,
+          "pet_min": -1.36,
+          "transitions": 1353,
+          "with_conflict": 1321,
+          "blocked": 3
+        },
+        "3>2": {
+          "pet1": 2,
+          "pet1_5": 3,
+          "pet_min": -0.82,
+          "transitions": 2349,
+          "with_conflict": 2168,
+          "blocked": 4
+        }
+      }
+    },
+    "204920": {
+      "greens": [
+        "gGGGGGGrrgrrrrgGGGGggggrrrr",
+        "grrrrrrGggrrrrgrrrrGGggrrrr",
+        "grrrrrrrggGGGGgrrrrrrrgrrrr",
+        "grrrrrrrrgrrrrgrrrrrrrgGGGG"
+      ],
+      "phase_min_rule_s": [
+        33,
+        15,
+        46,
+        46
+      ],
+      "phase_min_s": [
+        33,
+        15,
+        43,
+        43
+      ],
+      "crosswalks": {
+        "leg169+leg349": {
+          "legs": [
+            "leg169",
+            "leg349"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 25.6,
+          "p99_s": 132.0,
+          "max_wait_s": 135,
+          "n": 5647,
+          "max_s": 540
+        },
+        "leg077": {
+          "legs": [
+            "leg077"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 38.4,
+          "p99_s": 164.0,
+          "max_wait_s": 165,
+          "n": 5651,
+          "max_s": 572
+        },
+        "leg254": {
+          "legs": [
+            "leg254"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 38.4,
+          "p99_s": 163.0,
+          "max_wait_s": 165,
+          "n": 5647,
+          "max_s": 571
+        }
+      },
+      "vehicle_max_wait_s": 150,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 0.0,
+        "0.9": 107.0,
+        "0.95": 121.0,
+        "0.99": 148.0,
+        "0.999": 243.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.57,
+          "transitions": 6311,
+          "with_conflict": 3990,
+          "blocked": 6
+        },
+        "0>2": {
+          "pet1": 2,
+          "pet1_5": 2,
+          "pet_min": -0.38,
+          "transitions": 1616,
+          "with_conflict": 1427,
+          "blocked": 20
+        },
+        "0>3": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.35,
+          "transitions": 2432,
+          "with_conflict": 1934,
+          "blocked": 20
+        },
+        "1>0": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.11,
+          "transitions": 1093,
+          "with_conflict": 827,
+          "blocked": 0
+        },
+        "1>2": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.21,
+          "transitions": 4664,
+          "with_conflict": 3876,
+          "blocked": 0
+        },
+        "1>3": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 2.12,
+          "transitions": 2425,
+          "with_conflict": 1690,
+          "blocked": 0
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.66,
+          "transitions": 4050,
+          "with_conflict": 2520,
+          "blocked": 18
+        },
+        "2>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.3,
+          "transitions": 739,
+          "with_conflict": 414,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.43,
+          "transitions": 5522,
+          "with_conflict": 3333,
+          "blocked": 3
+        },
+        "3>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.95,
+          "transitions": 5288,
+          "with_conflict": 3037,
+          "blocked": 1
+        },
+        "3>1": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.36,
+          "transitions": 1070,
+          "with_conflict": 492,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 7,
+          "pet1_5": 8,
+          "pet_min": -5.63,
+          "transitions": 3998,
+          "with_conflict": 1931,
+          "blocked": 6
+        }
+      }
+    },
+    "cluster_204796_205202": {
+      "greens": [
+        "gGGGGrrrrrrrgGGGGrrrrrrr",
+        "grrrrGGgrrrrgrrrrgGgrrrr",
+        "grrrrrrgGGGGgrrrrrrrrrrr",
+        "grrrrrrrrrrrgrrrrrrrGGGG"
+      ],
+      "phase_min_rule_s": [
+        27,
+        15,
+        43,
+        43
+      ],
+      "phase_min_s": [
+        27,
+        15,
+        42,
+        42
+      ],
+      "crosswalks": {
+        "leg172+leg355": {
+          "legs": [
+            "leg172",
+            "leg355"
+          ],
+          "phases": [
+            0
+          ],
+          "length_m": 19.2,
+          "p99_s": 132.0,
+          "max_wait_s": 135,
+          "n": 5647,
+          "max_s": 540
+        },
+        "leg074": {
+          "legs": [
+            "leg074"
+          ],
+          "phases": [
+            2
+          ],
+          "length_m": 35.2,
+          "p99_s": 165.0,
+          "max_wait_s": 165,
+          "n": 5650,
+          "max_s": 572
+        },
+        "leg255": {
+          "legs": [
+            "leg255"
+          ],
+          "phases": [
+            3
+          ],
+          "length_m": 35.2,
+          "p99_s": 164.0,
+          "max_wait_s": 165,
+          "n": 5650,
+          "max_s": 572
+        }
+      },
+      "vehicle_max_wait_s": 185,
+      "vehicle_wait_quantiles_s": {
+        "0.5": 40.0,
+        "0.9": 124.0,
+        "0.95": 142.0,
+        "0.99": 182.0,
+        "0.999": 357.0
+      },
+      "all_red": {
+        "0>1": {
+          "pet1": 0,
+          "pet1_5": 0,
+          "pet_min": 3.35,
+          "transitions": 4640,
+          "with_conflict": 4051,
+          "blocked": 0
+        },
+        "0>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.38,
+          "transitions": 3040,
+          "with_conflict": 2721,
+          "blocked": 1
+        },
+        "0>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.86,
+          "transitions": 3124,
+          "with_conflict": 2879,
+          "blocked": 46
+        },
+        "1>0": {
+          "pet1": 3,
+          "pet1_5": 4,
+          "pet_min": -1.79,
+          "transitions": 1549,
+          "with_conflict": 1442,
+          "blocked": 1
+        },
+        "1>2": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.44,
+          "transitions": 3965,
+          "with_conflict": 3873,
+          "blocked": 10
+        },
+        "1>3": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.88,
+          "transitions": 1713,
+          "with_conflict": 1680,
+          "blocked": 4
+        },
+        "2>0": {
+          "pet1": 1,
+          "pet1_5": 1,
+          "pet_min": 0.59,
+          "transitions": 3592,
+          "with_conflict": 2590,
+          "blocked": 0
+        },
+        "2>1": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.46,
+          "transitions": 1065,
+          "with_conflict": 811,
+          "blocked": 0
+        },
+        "2>3": {
+          "pet1": 2,
+          "pet1_5": 3,
+          "pet_min": -0.84,
+          "transitions": 5870,
+          "with_conflict": 4496,
+          "blocked": 1
+        },
+        "3>0": {
+          "pet1": 2,
+          "pet1_5": 2,
+          "pet_min": -0.24,
+          "transitions": 5787,
+          "with_conflict": 5090,
+          "blocked": 5
+        },
+        "3>1": {
+          "pet1": 1,
+          "pet1_5": 2,
+          "pet_min": 0.29,
+          "transitions": 1415,
+          "with_conflict": 1240,
+          "blocked": 0
+        },
+        "3>2": {
+          "pet1": 0,
+          "pet1_5": 1,
+          "pet_min": 1.31,
+          "transitions": 3486,
+          "with_conflict": 2981,
+          "blocked": 0
+        }
+      }
+    }
+  }
+}

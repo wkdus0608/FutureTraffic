@@ -1,6 +1,6 @@
 # FutureTraffic 프로젝트 진행 기록 (2단계: 학기 이후 고도화)
 
-> 최종 갱신: 2026-12-07  
+> 최종 갱신: 2026-12-08  
 > 학기 전체 원본 기록(1~384절): [PROJECT_PROGRESS_2026_SEMESTER.md](PROJECT_PROGRESS_2026_SEMESTER.md) *(원본 그대로 분리 보존)*  
 > 학기 이후 최종 계획서: `보고서/학기이후_최종계획_20261203.md` *(git 제외)*  
 > 결론 범위 원칙: 모든 결과는 **AI Hub 실제 교통량을 반영한 SUMO 시뮬레이션 결과**로 한정함 (실도로 성능 주장 금지).
@@ -471,5 +471,32 @@
      - `M2` 대비 **`+7.92s [+2.90, +12.94]` (12/14 승)**·`QF` 대비 **`+8.69s` (12/14 승)**·비포화 8/14 시간대는 `FIXC`보다 `+24~+54초` 우세했으나, 5개 파라미터 동시 열화로 도로 용량이 ~25~30% 감소한 평일 저녁 과포화(`09-28 17·18시`)에서는 모든 적응형 제어기(`QF/M2/GNN`)가 잦은 전환에 따른 저가속 출발 손실(startup loss)을 겪어 긴 고정 녹색(`FIXC`)에 뒤처짐(`-106s / -135s`). 이는 **학습 중 운전자 파라미터 도메인 랜덤화(Domain Randomization)**의 필요성을 실증적으로 보여 주는 정직한 한계 근거.
 - **결론 범위**: 본 모든 수치는 AI Hub 71572 수요·신호 기록 기반 SUMO 1.27.1 미시 시뮬레이션 결과에 한정되며, 실도로 성능으로 직접 일반화하지 않는다.
 - **다음 단계**: **Step 4-B (로컬 마감)** — ONNX 변환 및 CPU 추론 지연(ms) 실측 · Attention/GNN 가중치 해석 시각화 · 최종 성과 차트 생성 · `README.md` 포트폴리오 최종 갱신.
+
+## 404. 2026-12-08 [사용자: 전체 감사 후 FT3 풀 스펙·고속·논리적 6단계 재설계 승인(안양시 이형 교차로 포함, Colab Pro+ CPU-8) / Antigravity] FT3 Stage 0 구현 완료 — `libsumo` 고속 실행기 · 예열 스냅샷 복원(실SUMO 동등성 통과) · 완전 13일 4대 규칙 · 보정 감응식/가중 Max-Pressure · Stage 0 Colab 노트북 Drive 업로드
+
+- **전환 배경 (1~2단계 전면 감사 반영, 마스터 계획 `보고서/FT3_마스터계획_20261208.md`)**:
+  - 기존 1~2단계 잠금 코드(`src/eq12_*`, `config/eq12_*`, `src/ft2/*`, `results/ft2/*`)는 무수정 보존하고, 신규 `src/ft3/` 네임스페이스에서 6단계 논리적 순서(`Stage 0 고속엔진·13일규칙·기준선 → Stage 1 방향성 GNN·이형현시·PopArt·협조/안전 MARL·외부 RL 기준선 → Stage 2 12곳 1-Factor 절제 사다리 → Stage 3 DR·현실검지기·충돌 해결 → Stage 4 안양시 3·4현시·15곳 V3·24시간 연속 → Stage 5 최종 통합 평가·스트레스 4종·ONNX/마감`)로 진행함.
+- **1. 100% 누수 없는 13일 4대 규칙 완전 재산출 (`src/ft3/rules_13d.py` → `config/ft3_rules_13d_v2.json`)**:
+  - 기존 Step 0(`ft2_rules_13d_v1.json`)에서 15일(`dev_eval` 포함)로 남아 있던 `vehicle_max_wait_s`와 `all_red(pet1)`까지 Drive 원본 판(`eq12_fixc` 299판 · `eq12_pet` 598판 · `eq12_pet_seok` 598판)에서 **13일(`TRAIN 11일 + SCREEN 2일`)만 필터링해 재산출** 완료 (`DEV_EVAL`·`LOCKED_TEST` 완전 배제):
+    - `phase_min_s` 차이(vs 19일): 1/48 현시 (`201306 g2`: `18 → 17초`)
+    - `crosswalks` 차이(vs 19일): **0건**
+    - `vehicle_max_wait_s` 차이(vs 15일): 2/12 교차로 (`201330`: `155 → 160초`, `204820`: `170 → 175초`)
+    - `all_red(pet1)` 차이(vs 15일): 4/144 전환 (`201300 0>3`: `1→0초`, `201330 0>2`: `1→0초`, `201330 3>1`: `2→1초`, `204920 1>2`: `3→1초`)
+  - `use_ft3_13d_rules()` 컨텍스트 매니저로 4대 규칙을 기존 잠금 코드 무수정으로 안전하게 주입·복원함.
+- **2. 고속 직접 `libsumo`/`traci` 실행기 & 예열 스냅샷 캐싱 (`src/ft3/sim_fast.py`)**:
+  - `sumo-rl` Python 래퍼 중복 호출 및 대용량 `vehroute.xml` I/O를 제거하고, Linux(Colab)에서는 C++ 인프로세스 **`libsumo==1.27.1`**을 직접 실행(macOS는 `traci` 자동 폴백)하여 TraCI TCP 오버헤드·포트 충돌을 원천 제거.
+  - **예열(30분) 상태 스냅샷 저장·복원 (`build_handover_snapshot` + `handover_cache_dir`)**: `t0 = handover - 1`에서 `--save-state.rng true --save-state.precision 20 --route-steps 0`로 상태를 저장하고, 복원 시 SUMO `--load-state`가 리셋하는 이웃 TLS의 `getSpentDuration`을 `snap_prev_state`/`snap_prev_spent`로 정확히 복구해 **전 12교차로 `ZoneCost`·의사결정·도로망 지연 일치** 확보.
+  - Stage 3~5용 **24시간 연속 실행기(`run_full_day_fast`)**, **운전자 Domain Randomization(`apply_driver_params_xml`, `sample_domain_randomization_params`)**, **지속 검지기 먹통(`BlackoutDownstreamMeter`)**, **현실 100m 검지기(`Realistic100mMeter`)** 훅을 동일 엔진에 통합 구현.
+- **3. 보정 비학습 기준선 및 Stage 0 벤치마크/튜너 (`src/ft3/baselines.py`)**:
+  - `CalibratedActuatedChooser`: FT2의 300m `halted` 무한 연장 버그 수정(물리적 `dist <= gap_dist_m` 30~50m만 연장) + 현시별 적응 `max_green(mult × median_green)` 적용.
+  - `WeightedMaxPressureChooser`: Varaiya(2013) 차로 비율 용량 가중치(`lanes_in / lanes_out`) + 전환 히스테리시스 문턱(`switch_margin`, `ds_weight=0` 시 `HysteresisQueueFirst`) 구현. 모든 파라미터는 `poc_screen`에서만 튜닝하도록 누수 가드 강제.
+- **4. 로컬 실SUMO 검증 (`tests/test_ft3_stage0.py` + `tests/test_ft2_*.py`)**:
+  - `tests/test_ft3_stage0.py` **5/5 통과** (실SUMO 1.27.1 `20220823 03h` 300초 제어 기준):
+    - `sim_fast` vs 기존 `eq12_run`: 차량 수(`992`), 평균 속도(`8.07`), `TimeLoss`(`72.07`), `204820` 지연·판단 수 **소수 4자리 완전 일치**, Mac `traci`에서도 `7.43s → 5.18s`(−30%, 이 중 `4.40s`가 TraCI TCP → Colab `libsumo`에서 대폭 가속 예정).
+    - 예열 스냅샷 복원 vs 풀 예열: 12교차로 전 시점 `ZoneCost` 오차 `< 0.01`, 판단 수 일치, 실행 시간 `5.18s → 1.05s`.
+  - 회귀 검증: `tests/test_ft2_*.py` **41/41 통과** (기존 2단계 코드 영향 0건).
+- **5. Stage 0 Colab Pro+ 전용 노트북 생성 및 Google Drive 업로드**:
+  - `notebooks/FT3_Stage0_Bench_Tune_Baselines.ipynb` → `내 드라이브/FutureTraffic/` 직접 복사 및 결과 폴더 `ft3_stage0/` 사전 생성 완료.
+  - 실행 내용: `libsumo==1.27.1` 설치·동등성 테스트 → 풀 60분 첨두(`20220823 08h`) `legacy vs traci vs libsumo vs snapshot` 속도 실측 → `poc_screen` 기준선 튜닝(25조합) → 엄격 13일 규칙 비학습 기준선 7종 `screen` & `dev_eval` 종합표 완성 (약 1.5~2.5시간 예상). *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
 
 
