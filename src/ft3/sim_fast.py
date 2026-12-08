@@ -793,6 +793,18 @@ def run_window_fast(
                     net_dict[k] = extra[k]
 
             cols = ne.collision_metrics(collisions_xml, since=float(handover))
+            # Per-TLS collision timestamps (for Stage 1+ collision-penalty credit assignment)
+            col_times: dict[str, list[float]] = {x: [] for x in lays}
+            if collisions_xml.exists():
+                prefixes = {x: tuple(f":{n}_" for n in lay.nodes) for x, lay in lays.items()}
+                for c in ET.parse(collisions_xml).getroot().iter("collision"):
+                    ct = float(c.get("time", 0.0))
+                    if ct < float(handover):
+                        continue
+                    lane = c.get("lane", "")
+                    for x, pfx in prefixes.items():
+                        if lane.startswith(pfx):
+                            col_times[x].append(ct)
             out: dict[str, Any] = {
                 "name": str(job["name"]),
                 "date": date,
@@ -808,6 +820,7 @@ def run_window_fast(
                 "timing_s": {k: round(v, 2) for k, v in timing.items()},
                 "places": er.place_metrics(records, lays),
                 "place_collisions": er.place_collisions(collisions_xml, lays, float(handover)),
+                "place_collision_times": col_times,
                 "signals": {x: s.summary() for x, s in signals.items()},
                 "vehicle_wait_used": {x: lays[x].vehicle_max_wait for x in ec.TLS},
                 "network": net_dict,

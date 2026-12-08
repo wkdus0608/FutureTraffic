@@ -499,4 +499,23 @@
   - `notebooks/FT3_Stage0_Bench_Tune_Baselines.ipynb` → `내 드라이브/FutureTraffic/` 직접 복사 및 결과 폴더 `ft3_stage0/` 사전 생성 완료.
   - 실행 내용: `libsumo==1.27.1` 설치·동등성 테스트 → 풀 60분 첨두(`20220823 08h`) `legacy vs traci vs libsumo vs snapshot` 속도 실측 → `poc_screen` 기준선 튜닝(25조합) → 엄격 13일 규칙 비학습 기준선 7종 `screen` & `dev_eval` 종합표 완성 (약 1.5~2.5시간 예상). *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
 
+## 405. 2026-12-08 [사용자: Stage 0 실행 중 남는 2개 런타임 투입 요청 / Antigravity] FT3 Stage 1 구현·검증 완료(방향성 Phase-to-Phase GNN · 가변 현시 마스킹 · PopArt · 협조/안전 MARL + CTDE · CoLight) 및 Stage 2-A 1-Factor 절제 사다리 노트북 3종 Drive 업로드
+
+- **1. Stage 1 핵심 아키텍처·RL 구현 (`src/ft3/`)**:
+  1. `src/ft3/graph.py`: **`DirectionalRoadGraph`** 구현 — 기존 FT2의 `self_p2n`뿐 아니라 **이웃 `k`의 어떤 현시 `q`가 내 쪽으로 차를 쏘고 받는지(`nbr_p2self`: `[feeds_self, receives_from_self]`)**와 2-hop 이웃 집합(`two_hop_neighbors`, CTDE Critic용)을 자동 추출하며, `MAX_PHASES=6`으로 가변 현시 수($P \in [2, 6]$)를 전면 지원함.
+  2. `src/ft3/features.py`: `extract_padded_phase_cards` + `self_phase_mask` / `nbr_phase_mask`로 FT2의 이웃 현시 잘림(`[:p_copy]`) 및 무마스크 0-패딩 버그 완전 해소. 1-Factor 절제용 `include_downstream=False` 옵션, 8차원 CTDE `global_ctx`, `CoLight` 노드 입력 지원.
+  3. `src/ft3/models.py`: 5종 통합 Actor-Critic 구현:
+     - `mlp` (`A0`: 안정화 68칸 무-ID MLP) · `attn` (`A1`/`A2`: NaN-안전 패딩 마스크 `MaskedPhaseCardEncoder`) · `gnn_legacy` (`A3`: 기존 FT2 무방향 GNN, 마스크 보완) · **`dir_gnn` (`A4`/`A5`: 방향성 Phase-to-Phase GNN — 이웃의 `z_all`, `z_feed`, `z_recv` 3종 메시지를 분리해 유입/유출 현시에 정밀 라우팅)** · **`colight` (`B_ext`: Wei et al., CIKM 2019 외부 학계 표준 노드급 Multi-Head GAT 기준선)**.
+     - **`PopArtValueHead`** (van Hasselt et al., NeurIPS 2016): 리턴 스케일 통계 갱신 시 비정규화 가치 예측 $V(s)$를 수학적으로 보존하면서 Critic MSE를 $O(1)$ 정규화 공간에서 학습.
+     - **CTDE Critic (`ctde_critic=True`)**: 학습 시 Critic에만 8차원 도로망·2-hop 요약을 결합하고 실행 시 Actor는 100% 분산(1-hop) 유지.
+  4. `src/ft3/ppo.py`: 고속 `sim_fast`(`libsumo` + 공유 예열 스냅샷 캐시 `--snap-cache`) 기반 통합 PPO 학습/선정/평가기 구현. **협조 MARL 보상(`r_i = -(ZoneCost_i + coop_alpha * mean(ZoneCost_nbr))`)**, **판단 구간별 교차로 안 충돌 페널티(`collision_penalty`)**, Stage 3용 `--domain-rand` 및 `--sensor-mode realistic_100m` 내장.
+  5. `src/ft3/stage2_compare.py`: Stage 2-A 8종 모델의 1-Factor-at-a-Time 비교표 및 95% 짝지음 CI 자동 산출기.
+- **2. 수학적 성질·실SUMO 단위 테스트 (`tests/test_ft3_stage1.py`) — 7/7 통과 (10.87초)**:
+  - **핵심 증명 통과**: 이웃의 초록불이 내 쪽 유입 현시 vs 수직 현시일 때 **`LegacyGNN`은 완전히 맹목(`diff < 1e-5`)**, **`Directional-GNN`은 뚜렷하게 구분(`diff > 1e-2`)**함을 수학적으로 증명.
+  - 자기 현시 순열 등변성, 이웃 순서 불변성, 이웃 내부 현시 순열 불변성, 0-이웃 무-NaN 역전파, 3현시 T자 교차로 6칸 패딩 완전 동등성(`< 1e-5`), PopArt 출력 보존(`< 1e-4`), 5종 아키텍처 PPO 갱신·체크포인트 왕복, `dir_gnn + coop_alpha=0.25 + collision_penalty=0.5 + CTDE + PopArt` 실SUMO 1.27.1 종단 학습 스모크 전부 통과.
+- **3. Stage 2-A 1-Factor 절제 사다리 Colab 노트북 3종 생성 및 Drive 업로드 (`내 드라이브/FutureTraffic/`, 결과 `ft3_stage2a/`)**:
+  - `FT3_Stage2A_1_MLP_Attn.ipynb` (**런타임 2 즉시 실행**): `A0(MLP) → A1(Attn 무하류) → A2(Attn+하류 100m)` (동일 `libsumo`+스냅샷 공유, ~2.0~3.0h)
+  - `FT3_Stage2A_2_GNN_Ladder.ipynb` (**런타임 3 즉시 실행**): `A3(기존 GNN) → A4(Directional-GNN) → A5(Directional-GNN + 협조 0.25 + 안전 + CTDE)` (~2.5~3.5h)
+  - `FT3_Stage2A_3_CoLight_Alpha.ipynb` (**Stage 0 완료 후 런타임 1 실행**): `B_ext(CoLight CIKM 2019)` & `A5+(협조 0.50 + 안전 + CTDE)` + 전체 1-Factor 비교표 마감 (~1.8~2.5h). *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
+
 
