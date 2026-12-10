@@ -535,3 +535,8 @@
 
 - 수정 후 코드로 `demo_gui.py ai --minutes 1`이 실제 `sumo-gui`에서 정상 종료(exit 0)함을 확인. 보고된 XQuartz 오류 문구는 `:0` 대체 수정 전의 실행 기록과 같다.
 - 같은 모드의 창을 여러 개 띄워도 작업 폴더가 겹치지 않게 이름에 프로세스 번호를 붙였다.
+
+## 409. 2026-12-10 [사용자: 두 창 동시 시연 요청 / Claude] `demo_gui.py both` 추가
+
+- `.venv/bin/python src/demo_gui.py both` — 왼쪽 고정신호, 오른쪽 공유 PPO 창을 화면 절반씩 띄운다.
+- 실제 `sumo-gui` 창 2개가 720x820 크기로 좌우에 열린 것을 `xwininfo`로 확인. 시연 기능이며 성능 근거 아님.

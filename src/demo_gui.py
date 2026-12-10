@@ -5,6 +5,7 @@
 
   .venv/bin/python src/demo_gui.py ai
   .venv/bin/python src/demo_gui.py fixed
+  .venv/bin/python src/demo_gui.py both    # 왼쪽 고정신호, 오른쪽 AI
 
 시연용이다. 한 조각 한 번의 숫자는 성능 근거가 아니다(SUMO 시뮬레이션).
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,9 +61,43 @@ def ensure_display() -> None:
     raise SystemExit("XQuartz 화면이 열리지 않습니다. 맥을 재시동한 뒤 다시 시도하세요.")
 
 
+def screen_size() -> tuple[int, int]:
+    """XQuartz 화면 크기. 알 수 없으면 1440x870으로 본다."""
+    try:
+        out = subprocess.run(["/opt/X11/bin/xdpyinfo"], capture_output=True, text=True).stdout
+        w, h = re.search(r"dimensions:\s+(\d+)x(\d+)", out).groups()
+        return int(w), int(h)
+    except (OSError, AttributeError):
+        return 1440, 870
+
+
+def run_both(a: argparse.Namespace) -> int:
+    """왼쪽에 고정신호, 오른쪽에 AI 창을 함께 띄운다."""
+    # 두 창이 같은 준비 계산을 두 번 하지 않게 먼저 한 번 만들어 둔다.
+    print("준비 30분을 계산합니다(처음 한 번만 오래 걸립니다)...", flush=True)
+    sf.build_handover_snapshot(a.date, a.hour, a.seed, CACHE / "snapshots", rules_13d_v2=False)
+    w, h = screen_size()
+    half = w // 2
+    common = [a.date, str(a.hour), str(a.seed), str(a.delay), a.focus, str(a.zoom_m)]
+    flags = ["--date", "--hour", "--seed", "--delay", "--focus", "--zoom-m"]
+    args = [v for pair in zip(flags, common) for v in pair]
+    if a.minutes:
+        args += ["--minutes", str(a.minutes)]
+    print("왼쪽 창 = 기존 신호(고정신호), 오른쪽 창 = AI 신호(공유 PPO). Ctrl+C로 둘 다 닫습니다.", flush=True)
+    procs = [subprocess.Popen([sys.executable, "-u", __file__, policy, *args,
+                               "--window-pos", f"{x},25", "--window-size", f"{half},{h - 50}"])
+             for policy, x in (("fixed", 0), ("ai", half))]
+    try:
+        return max(p.wait() for p in procs)
+    except KeyboardInterrupt:
+        for p in procs:
+            p.terminate()
+        return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("policy", choices=sorted(LABEL), nargs="?", default="ai")
+    ap.add_argument("policy", choices=[*sorted(LABEL), "both"], nargs="?", default="ai")
     ap.add_argument("--date", default="20220823")
     ap.add_argument("--hour", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
@@ -69,8 +105,12 @@ def main() -> int:
     ap.add_argument("--minutes", type=float, help="이만큼만 보여 주고 닫는다(기본 60분)")
     ap.add_argument("--focus", default="204820", help="처음에 확대할 교차로(기본 석천사거리). all이면 전체 지도")
     ap.add_argument("--zoom-m", type=float, default=150, help="확대 범위(교차로 중심에서 m)")
+    ap.add_argument("--window-size", default="1200,900", help="창 크기 가로,세로")
+    ap.add_argument("--window-pos", help="창 위치 x,y")
     a = ap.parse_args()
     ensure_display()
+    if a.policy == "both":
+        return run_both(a)
 
     make_chooser = None
     if a.policy == "ai":
@@ -91,8 +131,11 @@ def main() -> int:
     def gui_cmd(**kwargs):
         cmd = build_cmd(**kwargs)
         cmd[0] = str(Path(cmd[0]).with_name("sumo-gui"))
-        return cmd + ["--start", "true", "--quit-on-end", "true", "--delay", str(a.delay),
-                      "--window-size", "1200,900"]
+        cmd += ["--start", "true", "--quit-on-end", "true", "--delay", str(a.delay),
+                "--window-size", a.window_size]
+        if a.window_pos:
+            cmd += ["--window-pos", a.window_pos]
+        return cmd
 
     @contextlib.contextmanager
     def open_and_zoom(cmd, backend="auto"):
