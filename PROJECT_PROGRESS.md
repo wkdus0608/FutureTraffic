@@ -519,3 +519,9 @@
   - `FT3_Stage2A_3_CoLight_Alpha.ipynb` (**Stage 0 완료 후 런타임 1 실행**): `B_ext(CoLight CIKM 2019)` & `A5+(협조 0.50 + 안전 + CTDE)` + 전체 1-Factor 비교표 마감 (~1.8~2.5h). *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
 
 
+
+## 406. 2026-12-10 [사용자: SUMO 화면 시연 요청 / Claude] 시연 스크립트 `src/demo_gui.py` 추가 (성능 근거 아님)
+
+- `.venv/bin/python src/demo_gui.py ai|fixed` — 평가 실행기 `ft3.sim_fast.run_window_fast`를 그대로 쓰고 실행 파일만 `sumo-gui`로 바꿔, 예열 스냅샷 이후(신호 인계 시점)부터 화면에 보여 준다. 기존 코드는 무수정.
+- `ai`는 1단계 공유 PPO M2(`eq12_p2/seed_43/e1500`, 기존 규칙), `fixed`는 고정신호. 기본 조각 `20220823 08시`, 석천사거리 확대.
+- 확인 범위: `sumo-gui`를 `sumo`로 바꾸고 GUI 호출을 대체한 상태에서 두 모드 3분 실행 통과. **실제 GUI 창 표시는 미확인** — 이 맥은 `/tmp/.X11-unix`가 없어 XQuartz 2.8.6이 시작되지 않으며, root 권한 명령(`sudo install -d -o root -g wheel -m 1777 /tmp/.X11-unix`)이 필요하다.
