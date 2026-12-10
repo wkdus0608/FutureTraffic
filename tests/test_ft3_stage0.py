@@ -1,15 +1,19 @@
 """FT3 Stage 0 Unit & Real-SUMO Equivalence Tests."""
 from __future__ import annotations
 
+import gzip
+import json
 import os
 import random
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -158,6 +162,69 @@ class TestFt3Stage0RulesAndBaselines(unittest.TestCase):
             self.assertEqual(vts["car"].get("sigma"), "0.5000")
             self.assertEqual(vts["car"].get("accel"), "2.1000")
             self.assertEqual(vts["bus"].get("accel"), "1.1000")
+
+    def test_eval_suite_policies_sharding_and_auto_merge(self):
+        import ft3.baselines as fb
+
+        fake_wins = [("20220820", 8), ("20220823", 17)]
+        delays = {
+            "fixc": 100.0,
+            "actuated_legacy": 102.0,
+            "actuated_cal": 95.0,
+            "queue_first": 82.0,
+            "max_pressure_legacy": 81.0,
+            "hysteresis_qf": 80.5,
+            "weighted_mp": 79.0,
+        }
+
+        def _fake_eval_split(*, policy, label, split, seeds, out_dir, **kwargs):
+            runs_dir = Path(out_dir) / "runs"
+            runs_dir.mkdir(parents=True, exist_ok=True)
+            rs = []
+            for d, h in fake_wins:
+                for s in seeds:
+                    r = {
+                        "date": d, "hour": h, "seed": s, "policy": label, "seconds": 10.0,
+                        "network": {"vehicles": 1000, "mean_delay_s": delays[label] + (h == 17) * 5.0},
+                        "place_collisions": {}, "collisions_total": 0, "signals": {},
+                    }
+                    (runs_dir / f"{d}_{h:02d}_{label}_{s}.json.gz").write_bytes(
+                        gzip.compress(json.dumps(r).encode())
+                    )
+                    rs.append(r)
+            summ = fb.summarize_runs(rs, label)
+            summ["policy"] = policy
+            summ["params"] = kwargs.get("params") or {}
+            (Path(out_dir) / f"summary_{split}.json").write_text(json.dumps(summ))
+            return summ, rs
+
+        with tempfile.TemporaryDirectory() as td:
+            out_root = Path(td) / "out"
+            work_root = Path(td) / "work"
+            out_root.mkdir()
+            with mock.patch.object(fb, "split_windows", return_value=fake_wins), \
+                 mock.patch.object(fb, "eval_baseline_split", side_effect=_fake_eval_split):
+                # Shard 1: first 3 policies -> combined table must NOT be written yet
+                args1 = types.SimpleNamespace(
+                    split="screen", seeds=[42], workers=1, backend="auto", emissions=False,
+                    allow_locked_test=False, tuning_json=None, work=work_root, out=out_root,
+                    policies=["fixc", "actuated_legacy", "actuated_cal"],
+                )
+                self.assertEqual(fb.cmd_eval_suite(args1), 0)
+                self.assertFalse((out_root / "stage0_baselines_screen.json").exists())
+
+                # Shard 2: remaining 4 policies -> combined table MUST auto-generate with all 7!
+                args2 = types.SimpleNamespace(
+                    split="screen", seeds=[42], workers=1, backend="auto", emissions=False,
+                    allow_locked_test=False, tuning_json=None, work=work_root, out=out_root,
+                    policies=["queue_first", "max_pressure_legacy", "hysteresis_qf", "weighted_mp"],
+                )
+                self.assertEqual(fb.cmd_eval_suite(args2), 0)
+                self.assertTrue((out_root / "stage0_baselines_screen.json").exists())
+                self.assertTrue((out_root / "stage0_baselines_screen.md").exists())
+                rep = json.loads((out_root / "stage0_baselines_screen.json").read_text())
+                self.assertEqual(set(rep["summaries"].keys()), set(delays.keys()))
+                self.assertAlmostEqual(rep["summaries"]["weighted_mp"]["network_vw_s"], 81.5, places=2)
 
 
 class TestFt3Stage0SumoEquivalence(unittest.TestCase):

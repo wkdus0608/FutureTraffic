@@ -61,8 +61,11 @@ FT3_COMMON_CELL_1 = [
     "    run_cmd([sys.executable, '-m', 'pip', 'install', '-q', 'numpy==2.1.3', 'eclipse-sumo==1.27.1', 'libsumo==1.27.1', 'scipy'])",
     "",
     "import libsumo, torch",
-    "WORKERS = max(1, min(8, os.cpu_count() or 1))",
-    "print('Versions:', {k: _ver(k) for k in EXPECTED}, '| libsumo OK | torch:', torch.__version__, '| WORKERS:', WORKERS)",
+    "CPU_N = os.cpu_count() or 1",
+    "WORKERS = max(1, min(8, CPU_N))",
+    "print('Versions:', {k: _ver(k) for k in EXPECTED}, '| libsumo OK | torch:', torch.__version__, '| CPU:', CPU_N, '| WORKERS:', WORKERS)",
+    "if CPU_N < 4:",
+    "    print('⚠️ 주의: 현재 런타임 CPU가 2코어입니다! [런타임 → 런타임 유형 변경 → CPU + 높은 RAM]으로 바꾸면 약 4~8배 빠릅니다!')",
 ]
 
 FT3_COMMON_CELL_2 = COMMON_CELL_2[:-1] + [
@@ -124,6 +127,10 @@ def build_stage0_notebook(filename: str = "FT3_Stage0_Bench_Tune_Baselines.ipynb
             "print('=== FT3 Stage 0 완료! Drive ft3_stage0/ 결과 파일 확인 ===')",
         ]),
     ]
+    return _write_verified_nb(filename, cells)
+
+
+def _write_verified_nb(filename: str, cells: list[dict]) -> Path:
     out_path = NB_DIR / filename
     nb = _wrap(cells)
     for i, c in enumerate(cells):
@@ -133,9 +140,94 @@ def build_stage0_notebook(filename: str = "FT3_Stage0_Bench_Tune_Baselines.ipynb
     return out_path
 
 
+def build_stage0_resume_notebooks() -> list[Path]:
+    """Generate 2 parallel resume notebooks to finish Stage 0 eval-suite ~8x faster on 2x CPU-8 runtimes.
+
+    Skips already-completed bench/tune and already-finished `.json.gz` runs automatically:
+    - Part 1: `screen` (`hysteresis_qf`, `weighted_mp`) + `dev_eval` (`fixc`, `actuated_legacy`, `actuated_cal`)
+    - Part 2: `dev_eval` (`queue_first`, `max_pressure_legacy`, `hysteresis_qf`, `weighted_mp`)
+    """
+    specs = [
+        (
+            "FT3_Stage0_Resume_Part1.ipynb",
+            "FT3 Stage 0 병렬 이어달리기 (Part 1/2)",
+            "`screen` 남은 2종(`hysteresis_qf`, `weighted_mp`) 마무리 + `dev_eval` 전반 3종(`fixc`, `actuated_legacy`, `actuated_cal`)",
+            [
+                ("screen", ["hysteresis_qf", "weighted_mp"], []),
+                ("dev_eval", ["fixc", "actuated_legacy", "actuated_cal"], ["--emissions"]),
+            ],
+            "1.5~2.0시간",
+        ),
+        (
+            "FT3_Stage0_Resume_Part2.ipynb",
+            "FT3 Stage 0 병렬 이어달리기 (Part 2/2)",
+            "`dev_eval` 후반 4종(`queue_first`, `max_pressure_legacy`, `hysteresis_qf`, `weighted_mp`)",
+            [
+                ("dev_eval", ["queue_first", "max_pressure_legacy", "hysteresis_qf", "weighted_mp"], ["--emissions"]),
+            ],
+            "1.5~2.0시간",
+        ),
+    ]
+
+    out_paths: list[Path] = []
+    for fname, title, desc, jobs, est in specs:
+        job_lines = ["JOBS = ["]
+        for sp, pols, extra in jobs:
+            job_lines.append(f"    ({sp!r}, {pols!r}, {extra!r}),")
+        job_lines.append("]")
+
+        cells = [
+            _md([
+                f"# {title}",
+                "",
+                f"- **담당 분량**: {desc}",
+                "- **자동 재개**: 이미 Drive `ft3_stage0/`에 완료된 `bench`·`tune` 및 완료 `.json.gz` 판들은 100% 건너뛰고 남은 판만 실행합니다.",
+                "- **병렬 안전**: Part 1과 Part 2는 서로 겹치는 정책이 없으며, 둘 다 끝나는 순간 7종 통합 비교표(`stage0_baselines_*.md`)가 자동 생성됩니다.",
+                "- **실행 방법**: 코드 수정 불필요. 반드시 런타임 유형 **[CPU + 높은 RAM]** (8코어 확인!) → **런타임 → 모두 실행**.",
+                f"- **예상 소요**: CPU 8코어(`WORKERS=8`) 기준 약 **{est}**.",
+            ]),
+            _code(FT3_COMMON_CELL_1),
+            _code(FT3_COMMON_CELL_2),
+            _code([
+                "# 3. 남은 Stage 0 비학습 기준선 평가 실행 (완료 판 자동 건너뜀, 7종 완료 시 통합표 자동 생성)",
+                "STAGE0_ROOT = DRIVE / 'ft3_stage0'",
+                "STAGE2_ROOT = DRIVE / 'ft3_stage2a'",
+                "assert (STAGE0_ROOT / 'stage0_tuning.json').exists(), 'stage0_tuning.json이 Drive에 없습니다!'",
+                "",
+                *job_lines,
+                "",
+                "for split_name, pols, extra in JOBS:",
+                "    print(f'\\n=== [Stage 0 Resume] split={split_name} policies={pols} (WORKERS={WORKERS}) ===', flush=True)",
+                "    run_cmd([",
+                "        sys.executable, 'src/ft3/baselines.py', 'eval-suite',",
+                "        '--split', split_name, '--seeds', '42', '43',",
+                "        '--workers', str(WORKERS), '--backend', 'libsumo',",
+                "        '--policies', *pols,",
+                "        '--tuning-json', str(STAGE0_ROOT / 'stage0_tuning.json'),",
+                "        '--work', f'/content/ft3_eval_{split_name}',",
+                "        '--out', str(STAGE0_ROOT),",
+                "        *extra,",
+                "    ])",
+                "",
+                "# Stage 2-A 비교표에 고정신호 대비 % 자동 반영 (통합표 완성된 split만)",
+                "if STAGE2_ROOT.exists() and ((STAGE0_ROOT / 'stage0_baselines_screen.json').exists() or (STAGE0_ROOT / 'stage0_baselines_dev_eval.json').exists()):",
+                "    run_cmd([",
+                "        sys.executable, 'src/ft3/stage2_compare.py',",
+                "        '--stage2-root', str(STAGE2_ROOT),",
+                "        '--stage0-root', str(STAGE0_ROOT),",
+                "    ])",
+                "print('=== 완료! Drive ft3_stage0/ 결과 확인 ===')",
+            ]),
+        ]
+        out_paths.append(_write_verified_nb(fname, cells))
+    return out_paths
+
+
 def main() -> int:
     p = build_stage0_notebook()
     print(f"Generated & AST-verified {p.relative_to(PROJECT)} ({p.stat().st_size} bytes)")
+    for rp in build_stage0_resume_notebooks():
+        print(f"Generated & AST-verified {rp.relative_to(PROJECT)} ({rp.stat().st_size} bytes)")
     return 0
 
 

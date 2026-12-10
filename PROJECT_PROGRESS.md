@@ -552,3 +552,19 @@
 - `ft2_step4/blind_{fixc,m2,champ12_s44_sh3}` 각 184판(92조각). 사전 지정하지 않은 교차로별 참고값이며 신뢰구간은 계산하지 않았다.
 - 조각 평균: 고정 47.88초, M2 18.81초(−60.7%), GNN s44+쉴드 17.25초(−64.0%).
 - 차량가중: 고정 47.30초, M2 21.11초(−55.4%), GNN 20.41초(−56.9%). SUMO 시뮬레이션 한정.
+
+## 412. 2026-12-10 [사용자: Stage 0 병렬 이어달리기 진행 요청 / Antigravity] `baselines.py` `--policies` 병렬 분할 지원 · Stage 0 이어달리기 노트북 2종 생성/Drive 업로드 및 중간 현황 기록
+
+- **Stage 0 중간 실측 현황 (Drive `ft3_stage0/`, 완전 13일 규칙 v2, SUMO 시뮬레이션 한정)**:
+  - **벤치마크(`stage0_benchmark.json`, `20220823 08h` 풀 60분 첨두)**: `legacy TraCI` 407.21초 → `ft3 fast_traci` 341.65초(1.19배, 오차 `0.000000s`) → **`ft3 fast_libsumo` 245.55초(1.66배, 오차 `0.000000s` 완전 동등)** → `snapshot_libsumo` 194.07초(2.10배, 오차 `1.68s`, 캐시 구축 82.93초).
+  - **튜닝(`stage0_tuning.json`, `poc_screen` 28판 × 25조합 = 700판, 누수 0%)**:
+    - `best_actuated_cal`: `act_g30_m15` (`gap_dist_m=30.0, max_green_mult=1.5`, `vw=100.72s, worst10=122.25s, col_in=0`)
+    - `best_weighted_mp`: `mp_w050_sm0` (`ds_weight=0.5, switch_margin=0.0`, `vw=83.20s, worst10=101.81s, col_in=0`)
+    - `best_hysteresis_qf`: `mp_w000_sm3` (`ds_weight=0.0, switch_margin=3.0`, `vw=83.50s, worst10=94.38s, col_in=0`)
+  - **`eval_screen` 진행 중(540/644판 완료)**: 완료 5종 `fixc 103.14s`, `actuated_legacy 103.20s`, `actuated_cal 98.57s`(최악10% `130.60→116.39s`), `queue_first 81.45s`, `max_pressure_legacy 81.39s`; `hysteresis_qf` 80/92, `weighted_mp` 0/92, `eval_dev_eval` 0/644.
+  - **지연 원인**: Stage 0 런타임이 2코어(`WORKERS=2`, 92판당 ~3.3h)로 배정된 반면 Stage 2-A 8코어 런타임은 92판당 ~25~28분(약 8배 빠름)으로 확인됨.
+- **병렬 이어달리기 구현 및 검증**:
+  - `src/ft3/baselines.py`: `eval-suite`에 `--policies <tag ...>` 인자를 추가해 서로 겹치지 않는 정책 묶음을 여러 런타임에서 동시 실행할 수 있게 하고, 7종이 디스크에 모두 모이는 시점에 `stage0_baselines_{split}.{json,md}`를 원자적으로 자동 합산 생성하도록 구현.
+  - `src/ft3/make_stage0_notebook.py`: `FT3_COMMON_CELL_1`에 2코어 런타임 경고 출력 추가 + `FT3_Stage0_Resume_Part1.ipynb`(`screen` 남은 2종 + `dev_eval` 전반 3종) 및 `FT3_Stage0_Resume_Part2.ipynb`(`dev_eval` 후반 4종) 생성·AST 검증·Google Drive(`내 드라이브/FutureTraffic/`) 업로드 완료.
+  - `tests/test_ft3_stage0.py`: `--policies` 부분 분할 실행 및 7종 완료 시 자동 통합표 생성 단위 테스트(`test_eval_suite_policies_sharding_and_auto_merge`) 추가 (전체 6/6 통과).
+- **병행 참고(예비 1-seed 완료 확인)**: Drive `ft3_stage2a/`에서 `FT3_Stage2A_1`(`A0~A2`)과 `FT3_Stage2A_2`(`A3~A5`)의 `s42` 학습·선정·`screen`/`dev_eval` 평가 완료 확인 (`dev_eval` 차량가중 예비: `A0 89.12s`, `A1 71.29s`, `A2 73.94s`, `A3 72.07s`, `A4 71.52s`, `A5 71.86s`). Stage 0 및 `FT3_Stage2A_3`(`B_ext CoLight`, `A5+`) 완료 후 통합 비교·정밀 분석을 별도 기록 예정. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*

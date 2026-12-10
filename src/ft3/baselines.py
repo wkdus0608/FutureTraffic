@@ -563,7 +563,12 @@ def cmd_tune(args) -> int:
 
 
 def cmd_eval_suite(args) -> int:
-    """Evaluate all Stage 0 non-learning baselines on `screen` or `dev_eval` under strict 13-day rules."""
+    """Evaluate Stage 0 non-learning baselines on `screen` or `dev_eval` under strict 13-day rules.
+
+    Supports `--policies <tag ...>` so multiple runtimes can run disjoint policy subsets in parallel
+    without file contention. Whenever all 7 policies are present on disk, writes the combined
+    `stage0_baselines_{split}.{json,md}` report atomically.
+    """
     out_root = Path(args.out)
     work_root = Path(args.work)
     tune_path = Path(args.tuning_json) if args.tuning_json else (out_root / "stage0_tuning.json")
@@ -577,7 +582,7 @@ def cmd_eval_suite(args) -> int:
         mp_p = {"ds_weight": 0.5, "switch_margin": 4.0}
         hqf_p = {"ds_weight": 0.0, "switch_margin": 4.0}
 
-    specs = [
+    all_specs = [
         ("fixc", "fixc", {}),
         ("actuated_legacy", "actuated_legacy", {}),
         ("actuated_cal", "actuated_cal", act_p),
@@ -586,10 +591,19 @@ def cmd_eval_suite(args) -> int:
         ("hysteresis_qf", "hysteresis_qf", hqf_p),
         ("weighted_mp", "weighted_mp", mp_p),
     ]
+    valid_tags = {tag for _pol, tag, _params in all_specs}
+    req_tags = list(args.policies) if getattr(args, "policies", None) else None
+    if req_tags is not None:
+        unknown = [t for t in req_tags if t not in valid_tags]
+        if unknown:
+            raise ValueError(f"Unknown --policies tags: {unknown}. Valid: {sorted(valid_tags)}")
+        run_specs = [spec for spec in all_specs if spec[1] in set(req_tags)]
+    else:
+        run_specs = list(all_specs)
 
-    summaries = {}
-    all_runs = {}
-    for pol, tag, params in specs:
+    summaries: dict[str, dict[str, Any]] = {}
+    all_runs: dict[str, list[dict[str, Any]]] = {}
+    for pol, tag, params in run_specs:
         s, rs = eval_baseline_split(
             policy=pol, label=tag, split=args.split, seeds=args.seeds,
             out_dir=out_root / f"eval_{args.split}" / tag,
@@ -601,6 +615,39 @@ def cmd_eval_suite(args) -> int:
         summaries[tag] = s
         all_runs[tag] = rs
 
+    # Check whether all 7 policies are complete on disk; if so, build the combined report
+    expected_wins = split_windows(args.split, allow_locked_test=bool(args.allow_locked_test))
+    expected_n = len(expected_wins) * len(args.seeds)
+    missing_tags: list[str] = []
+    for _pol, tag, params in all_specs:
+        if tag in summaries and len(all_runs.get(tag, [])) >= expected_n:
+            continue
+        pol_dir = out_root / f"eval_{args.split}" / tag
+        sum_p = pol_dir / f"summary_{args.split}.json"
+        runs_dir = pol_dir / "runs"
+        if not sum_p.exists() or not runs_dir.is_dir():
+            missing_tags.append(tag)
+            continue
+        run_files = [
+            runs_dir / f"{d}_{h:02d}_{tag}_{int(s)}.json.gz"
+            for d, h in expected_wins
+            for s in args.seeds
+        ]
+        if not all(rf.exists() for rf in run_files):
+            missing_tags.append(tag)
+            continue
+        summaries[tag] = json.loads(sum_p.read_text())
+        all_runs[tag] = [json.loads(gzip.decompress(rf.read_bytes())) for rf in run_files]
+
+    if missing_tags:
+        done_tags = [tag for _pol, tag, _p in all_specs if tag not in missing_tags]
+        print(
+            f"[eval-suite {args.split}] Subset complete ({[t for _, t, _ in run_specs]}). "
+            f"On disk: {len(done_tags)}/7 done; waiting on {missing_tags} before writing combined table.",
+            flush=True,
+        )
+        return 0
+
     fixc_vw = summaries["fixc"]["network_vw_s"]
     lines = [
         f"# FT3 Stage 0 — 엄격 13일 규칙 비학습 기준선 종합표 (`{args.split}`, seeds={args.seeds})",
@@ -610,7 +657,7 @@ def cmd_eval_suite(args) -> int:
         "| 정책 | 파라미터 | 판수 | 차량가중 지연(초) | 고정 대비 | 조각 평균(초) | 최악 10%(초) | 교차로 충돌 | 보행불가 | 판당 초 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for _pol, tag, params in specs:
+    for _pol, tag, params in all_specs:
         s = summaries[tag]
         pct = (s["network_vw_s"] - fixc_vw) / fixc_vw * 100.0 if fixc_vw else 0.0
         pstr = ", ".join(f"{k}={v}" for k, v in params.items()) if params else "—"
@@ -646,8 +693,14 @@ def cmd_eval_suite(args) -> int:
 
     md = "\n".join(lines) + "\n"
     rep = {"split": args.split, "seeds": args.seeds, "summaries": summaries, "paired": paired_out}
-    (out_root / f"stage0_baselines_{args.split}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
-    (out_root / f"stage0_baselines_{args.split}.md").write_text(md, encoding="utf-8")
+    j_path = out_root / f"stage0_baselines_{args.split}.json"
+    m_path = out_root / f"stage0_baselines_{args.split}.md"
+    j_tmp = j_path.with_suffix(".json.tmp")
+    m_tmp = m_path.with_suffix(".md.tmp")
+    j_tmp.write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
+    m_tmp.write_text(md, encoding="utf-8")
+    os.replace(j_tmp, j_path)
+    os.replace(m_tmp, m_path)
     print("\n" + md)
     return 0
 
@@ -679,6 +732,7 @@ def main() -> int:
     e.add_argument("--workers", type=int, default=8)
     e.add_argument("--backend", default="auto")
     e.add_argument("--emissions", action="store_true")
+    e.add_argument("--policies", nargs="+", default=None, help="Optional subset of policy tags to evaluate in parallel")
     e.add_argument("--tuning-json", type=Path, default=None)
     e.add_argument("--work", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
