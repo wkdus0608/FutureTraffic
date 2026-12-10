@@ -108,7 +108,8 @@ def main() -> int:
     sf._build_sumo_cmd, sf.open_sumo = gui_cmd, open_and_zoom
 
     print(f"[2/2] SUMO 화면을 엽니다: {LABEL[a.policy]}", flush=True)
-    job = {"name": f"demo_{a.policy}", "date": a.date, "hour": a.hour, "seed": a.seed, "policy": a.policy,
+    # 창을 여러 개 띄워도 작업 폴더가 겹치지 않게 프로세스 번호를 붙인다.
+    job = {"name": f"demo_{a.policy}_{os.getpid()}","date": a.date, "hour": a.hour, "seed": a.seed, "policy": a.policy,
            "work": str(CACHE / "work"), "until": until}
     try:
         r = sf.run_window_fast(job, make_chooser, backend="traci", rules_13d_v2=False,
