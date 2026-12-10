@@ -568,3 +568,34 @@
   - `src/ft3/make_stage0_notebook.py`: `FT3_COMMON_CELL_1`에 2코어 런타임 경고 출력 추가 + `FT3_Stage0_Resume_Part1.ipynb`(`screen` 남은 2종 + `dev_eval` 전반 3종) 및 `FT3_Stage0_Resume_Part2.ipynb`(`dev_eval` 후반 4종) 생성·AST 검증·Google Drive(`내 드라이브/FutureTraffic/`) 업로드 완료.
   - `tests/test_ft3_stage0.py`: `--policies` 부분 분할 실행 및 7종 완료 시 자동 통합표 생성 단위 테스트(`test_eval_suite_policies_sharding_and_auto_merge`) 추가 (전체 6/6 통과).
 - **병행 참고(예비 1-seed 완료 확인)**: Drive `ft3_stage2a/`에서 `FT3_Stage2A_1`(`A0~A2`)과 `FT3_Stage2A_2`(`A3~A5`)의 `s42` 학습·선정·`screen`/`dev_eval` 평가 완료 확인 (`dev_eval` 차량가중 예비: `A0 89.12s`, `A1 71.29s`, `A2 73.94s`, `A3 72.07s`, `A4 71.52s`, `A5 71.86s`). Stage 0 및 `FT3_Stage2A_3`(`B_ext CoLight`, `A5+`) 완료 후 통합 비교·정밀 분석을 별도 기록 예정. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
+
+## 413. 2026-12-11 [사용자: Stage 0 이어달리기 + Stage 2-A 최종 완료 보고 / Antigravity] FT3 Stage 0(비학습 7종 완전 평가) 및 Stage 2-A(8종 1-Factor 절제 사다리, 1-Seed 예비 근거) 결과 저장·정밀 진단
+
+- **아카이브**: `results/ft3/stage0/` (`stage0_benchmark.json`, `stage0_tuning.json`, `stage0_baselines_{screen,dev_eval}.{json,md}`) · `results/ft3/stage2a/` (`stage2a_ablation_{screen,dev_eval}.{json,md}`) 저장 완료.
+- **공통 조건**: 완전 13일 규칙 v2(`config/ft3_rules_13d_v2.json`, 누수 0%) · `libsumo==1.27.1` · `screen`(46조각 × 2 seeds = 92판) & `dev_eval`(46조각 × 2 seeds = 92판, 983,562대) 풀 예열 평가. *(본 모든 수치는 AI Hub 71572 수요 기반 SUMO 시뮬레이션 한정이며, Stage 2-A는 1-Seed `s42` 개발 분할 예비 근거로 최종 봉인 4일 근거를 대체하지 않는다.)*
+- **1. FT3 Stage 0 비학습 기준선 7종 최종 결과 (`dev_eval` 92판 기준, 괄호는 `screen` 92판)**:
+  - `fixc`: **99.33s** (`+0.0%`, worst10 `111.34s`, col `0` / `screen` `103.14s`)
+  - `actuated_legacy`: **102.27s** (`+3.0%`, worst10 `124.25s` / `screen` `103.20s`)
+  - **`actuated_cal`** (`gap_dist_m=30, max_green_mult=1.5`): **98.62s** (`-0.7%`, worst10 `115.72s`, col `0` / `screen` `98.57s`) — 300m 버그 수정·보정으로 `actuated_legacy` 대비 **`+1.90s [+0.45, +3.35]`**, `fixc` 대비 조각평균 **`+5.05s [+2.06, +8.03]`** 유의 개선.
+  - `hysteresis_qf` (`ds_weight=0, switch_margin=3`): **83.51s** (`-15.9%`, **worst10 `98.19s` 비학습 최저** / `screen` `82.91s`, worst10 `94.03s`)
+  - `weighted_mp` (`ds_weight=0.5, switch_margin=0`): **82.29s** (`-17.2%`, worst10 `102.19s`, col `0` / `screen` `81.29s`)
+  - `queue_first`: **82.14s** (`-17.3%`, worst10 `102.22s`, col `0` / `screen` `81.45s`)
+  - `max_pressure_legacy`: **82.12s** (`-17.3%`, worst10 `101.09s`, col `0` / `screen` `81.39s`)
+  - **결론**: 보정된 비학습 기준선(감응식·가중 MP·히스테리시스 QF)의 실측 하한은 `dev_eval` 약 **82.1~82.3초(−17.3%)**로 확정.
+- **2. FT3 Stage 2-A 1-Factor-at-a-Time 절제 사다리 8종 결과 (`s42` 1-Seed, `dev_eval` 92판, 괄호는 `screen` 92판)**:
+  - `A0: 안정화 MLP (하류 없음)` (`e100`, 1.48h): **89.12s** (`-10.3%`, worst10 `113.40s`, col `0` / `screen` `87.26s`) — 비등변 MLP는 250판 예산에서 `e150/e250` 그리디 꼬리 폭주(`worst10 170.7s, col 8`)로 `e100` 선정.
+  - **`B_ext: CoLight (CIKM 2019 외부 기준선)`** (`e100`, 2.19h): **85.63s** (`-13.8%`, worst10 `104.61s`, col `0` / `screen` `86.15s`; `poc_screen` `e250`도 `83.19s`) — 현시 순열 등변성 부재로 이형 12곳에서 250판 내 수렴 저조.
+  - **`A1: 안정화 Attention (하류 없음)`** (`e250`, 1.30h): **71.29s** (`-28.2%`, worst10 `81.36s`, col `1` / `screen` **`70.87s`**, col `0`).
+  - `A2: 안정화 Attention + 하류 100m` (`e100`, 1.42h): **73.94s** (`-25.6%`, worst10 `86.08s`, col `0` / `screen` `73.56s`, col `1`).
+  - `A3: 안정화 기존 FT2-GNN (무방향, 이기적)` (`e200`, 2.39h): **72.07s** (`-27.4%`, worst10 `83.02s`, col `2` / `screen` `71.92s`, col `2`).
+  - **`A4: 안정화 Directional-GNN (방향성, 이기적)`** (`e250`, 1.82h): **71.52s** (`-28.0%`, worst10 `81.44s`, **col `0`** / `screen` **`71.19s`**, **col `0`**).
+  - `A5: Directional-GNN + 협조(0.25) + 안전 + CTDE` (`e250`, 1.92h): **71.86s** (`-27.7%`, worst10 `81.53s`, col `0` / `screen` `72.25s`, col `1`).
+  - `A5+: Directional-GNN + 협조(0.50) + 안전 + CTDE` (`e200`, 2.21h): **72.04s** (`-27.5%`, worst10 `81.99s`, col `1` / `screen` `71.87s`, col `0`).
+- **3. Stage 2-A 핵심 1-Factor 통계 검증 및 원인 진단 (95% 짝지음 CI, 조각 평균, `dev_eval`)**:
+  1. **순수 현시 등변 Attention 효과 (`A1 vs A0`)**: **`+18.43s [+14.78, +22.09]` (46/46 전승)**, 외부 기준선 대비 **`A4 vs CoLight = +14.66s [+12.37, +16.95]` (46/46 전승)** — 현시 카드 순열 등변성이 250판 샘플 효율의 압도적 1순위 요인임을 확정.
+  2. **하류 100m 단독 투입의 데드락 메커니즘 규명 (`A2 vs A1 = -2.57s [-3.17, -1.98]`, `A4 vs A2 = +2.36s [+1.72, +3.01]`, 44/46 승)**:
+     - `A2`는 학습 중 지연(`71.13s`)은 `A1`(`71.27s`)보다 소폭 양호했으나, `poc_screen` 그리디 평가 `e250`에서 평일 오전 첨두 `20220823 08h`의 중심 허브 `204820` 지연이 **253.37초(도로망 197.34초, `201305` 충돌 6건)**로 데드락 폭주하여 `e100`으로 후퇴함.
+     - 동일 하류 피처 위에 이웃 방향성 통신을 얹은 **`A4(Directional-GNN)`**는 같은 `20220823 08h`를 **`82.37s`(`204820` 36.13s, 충돌 0건)**로 완전 해소함 — 이웃 상태 없는 로컬 하류 점유율이 그리디 정책에서 방출 보류 교착을 유발하며 GNN이 이를 해소함을 실증.
+  3. **이웃 현시 방향성 메시지 효과 (`A4 vs A3`)**: `screen` **`+0.48s [+0.09, +0.86]` (30/46 승, 유의)** · `dev_eval` `+0.29s [-0.08, +0.67]`, 두 분할 모두 **교차로 충돌 `2 → 0건`**, 학습 시간 `2.39h → 1.82h` 단축, PopArt 가치 설명분산 **`0.9916`** 달성.
+  4. **협조 보상 `coop_alpha` 단조 악화 (`A4 71.52s > A5(0.25) 71.86s > A5+(0.50) 72.04s`, `A5+ vs A4 = -0.57s [-0.86, -0.28]` 유의)**: 이웃 `ZoneCost` 스칼라 혼합이 로컬 신용 할당(credit assignment) 분산을 키워 수렴을 저해함 → Stage 2-B/3에서는 `coop_alpha=0.0` 유지 결정.
+  5. **`A4(Directional-GNN + 하류)` vs `A1(Attention, 무하류)` 박빙(`dev_eval` `-0.21s [-0.55, +0.13]`, `A4` 24/46 승)**: `dev_eval` 최중첨두(`20220928 08h +1.8s`, `18h +1.7s`, `19h +1.2s`, `08-13 19h +1.6s`) 및 `screen` 첨두(9/12 승)에서는 `A4`가 우세하고 충돌도 0건이나, 비첨두에서 `A1`이 소폭 앞섬. 이에 따라 2×2 요인 설계의 마지막 빈 칸인 **`A4_nods(Directional-GNN, 무하류)`**와 **`A1`·`A4`의 3-Seed(`s42~44`) 통계 확정 + `dev_stress`(`sensor_drop20`/`demand_plus25`) 대조**를 Stage 2-B로 진행하는 것이 가장 논리적인 다음 단계로 도출됨.
