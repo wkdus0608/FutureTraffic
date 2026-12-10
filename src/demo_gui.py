@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import os
 import subprocess
 import sys
 import tempfile
@@ -37,7 +38,12 @@ def ensure_display() -> None:
         raise SystemExit("XQuartz가 필요합니다: https://www.xquartz.org 에서 설치한 뒤 다시 로그인하세요.")
 
     def ready() -> bool:
-        return subprocess.run([xdpyinfo], capture_output=True).returncode == 0
+        # XQuartz 설치 뒤 다시 로그인하기 전에는 DISPLAY가 연결되지 않는 주소일 수 있어 :0도 시도한다.
+        for display in (os.environ.get("DISPLAY"), ":0"):
+            if display and subprocess.run([xdpyinfo, "-display", display], capture_output=True).returncode == 0:
+                os.environ["DISPLAY"] = display
+                return True
+        return False
 
     if ready():
         return

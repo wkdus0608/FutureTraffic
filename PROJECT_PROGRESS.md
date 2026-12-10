@@ -525,3 +525,8 @@
 - `.venv/bin/python src/demo_gui.py ai|fixed` — 평가 실행기 `ft3.sim_fast.run_window_fast`를 그대로 쓰고 실행 파일만 `sumo-gui`로 바꿔, 예열 스냅샷 이후(신호 인계 시점)부터 화면에 보여 준다. 기존 코드는 무수정.
 - `ai`는 1단계 공유 PPO M2(`eq12_p2/seed_43/e1500`, 기존 규칙), `fixed`는 고정신호. 기본 조각 `20220823 08시`, 석천사거리 확대.
 - 확인 범위: `sumo-gui`를 `sumo`로 바꾸고 GUI 호출을 대체한 상태에서 두 모드 3분 실행 통과. **실제 GUI 창 표시는 미확인** — 이 맥은 `/tmp/.X11-unix`가 없어 XQuartz 2.8.6이 시작되지 않으며, root 권한 명령(`sudo install -d -o root -g wheel -m 1777 /tmp/.X11-unix`)이 필요하다.
+
+## 407. 2026-12-10 [사용자: sudo 명령 실행 / Claude] SUMO GUI 시연 창 표시 확인
+
+- `/tmp/.X11-unix` 생성 후 XQuartz는 `:0`에서 켜졌으나, 셸의 `DISPLAY`(launchd 소켓)는 연결되지 않아 `demo_gui.py`가 실패했다. `ensure_display`가 `:0`도 시도하도록 수정.
+- 수정 후 `ai`·`fixed` 두 창이 동시에 뜬 것을 X 서버 창 목록(`xwininfo`)으로 확인. 화면 내용의 캡처 확인은 macOS 화면 기록 권한이 없어 하지 못했다.
