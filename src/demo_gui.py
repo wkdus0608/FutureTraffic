@@ -1,4 +1,4 @@
-"""SUMO 화면(sumo-gui) 시연. 기존 신호(fixed) 또는 공유 PPO(ai)가 12개 교차로를 제어하는 모습을 본다.
+"""SUMO 화면(sumo-gui) 시연. 기존 신호(fixed), 공유 PPO(ai), GNN 챔피언(gnn)이 12개 교차로를 제어하는 모습을 본다.
 
 평가와 같은 실행기(ft3.sim_fast.run_window_fast)를 그대로 쓰고, 실행 파일만 sumo-gui로 바꾼다.
 준비 30분은 화면 없이 먼저 계산해 저장해 두고, 화면은 신호를 넘겨받는 시점부터 시작한다.
@@ -6,6 +6,8 @@
   .venv/bin/python src/demo_gui.py ai
   .venv/bin/python src/demo_gui.py fixed
   .venv/bin/python src/demo_gui.py both    # 왼쪽 고정신호, 오른쪽 AI
+  .venv/bin/python src/demo_gui.py gnn     # 2단계 GNN 챔피언 + 보행안전 쉴드
+  .venv/bin/python src/demo_gui.py all     # 왼쪽부터 고정신호, PPO, GNN
 
 시연용이다. 한 조각 한 번의 숫자는 성능 근거가 아니다(SUMO 시뮬레이션).
 """
@@ -28,7 +30,9 @@ from ft3 import sim_fast as sf  # noqa: E402
 
 M2_DIR = PROJECT / "results/explore/eq12_20261118/p2/colab/train/seed_43/marks/e1500"
 CACHE = Path(tempfile.gettempdir()) / "futuretraffic_demo"
-LABEL = {"fixed": "기존 신호(고정신호)", "ai": "AI 신호(공유 PPO)"}
+# Drive의 ft2_step2c/gnn_scratch12_stab_250_s44/marks/e250 을 복사해 둔 것.
+GNN_DIR = PROJECT / "results/models/ft2_gnn_champion_s44"
+LABEL = {"fixed": "기존 신호(고정신호)", "ai": "AI 신호(공유 PPO)", "gnn": "AI 신호(GNN 챔피언 + 보행안전 쉴드)"}
 
 
 def ensure_display() -> None:
@@ -72,21 +76,22 @@ def screen_size() -> tuple[int, int]:
 
 
 def run_both(a: argparse.Namespace) -> int:
-    """왼쪽에 고정신호, 오른쪽에 AI 창을 함께 띄운다."""
+    """both는 고정신호와 PPO, all은 고정신호·PPO·GNN 창을 왼쪽부터 나란히 띄운다."""
     # 두 창이 같은 준비 계산을 두 번 하지 않게 먼저 한 번 만들어 둔다.
     print("준비 30분을 계산합니다(처음 한 번만 오래 걸립니다)...", flush=True)
     sf.build_handover_snapshot(a.date, a.hour, a.seed, CACHE / "snapshots", rules_13d_v2=False)
     w, h = screen_size()
-    half = w // 2
+    policies = ["fixed", "ai", "gnn"] if a.policy == "all" else ["fixed", "ai"]
+    each = w // len(policies)
     common = [a.date, str(a.hour), str(a.seed), str(a.delay), a.focus, str(a.zoom_m)]
     flags = ["--date", "--hour", "--seed", "--delay", "--focus", "--zoom-m"]
     args = [v for pair in zip(flags, common) for v in pair]
     if a.minutes:
         args += ["--minutes", str(a.minutes)]
-    print("왼쪽 창 = 기존 신호(고정신호), 오른쪽 창 = AI 신호(공유 PPO). Ctrl+C로 둘 다 닫습니다.", flush=True)
+    print("왼쪽부터: " + " | ".join(LABEL[x] for x in policies) + ". Ctrl+C로 모두 닫습니다.", flush=True)
     procs = [subprocess.Popen([sys.executable, "-u", __file__, policy, *args,
-                               "--window-pos", f"{x},25", "--window-size", f"{half},{h - 50}"])
-             for policy, x in (("fixed", 0), ("ai", half))]
+                               "--window-pos", f"{i * each},25", "--window-size", f"{each},{h - 50}"])
+             for i, policy in enumerate(policies)]
     try:
         return max(p.wait() for p in procs)
     except KeyboardInterrupt:
@@ -97,7 +102,7 @@ def run_both(a: argparse.Namespace) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("policy", choices=[*sorted(LABEL), "both"], nargs="?", default="ai")
+    ap.add_argument("policy", choices=[*sorted(LABEL), "both", "all"], nargs="?", default="ai")
     ap.add_argument("--date", default="20220823")
     ap.add_argument("--hour", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
@@ -109,11 +114,25 @@ def main() -> int:
     ap.add_argument("--window-pos", help="창 위치 x,y")
     a = ap.parse_args()
     ensure_display()
-    if a.policy == "both":
+    if a.policy in ("both", "all"):
         return run_both(a)
 
     make_chooser = None
-    if a.policy == "ai":
+    rules, extra = contextlib.nullcontext(), {}
+    if a.policy == "gnn":
+        # 평가 때와 같은 13일 규칙과 +3초 보행안전 쉴드를 쓴다.
+        from ft2 import step4_eval as s4
+
+        rules = s4.use_13d_rules(True)
+        extra = {"sigs_registry": {}, "shield_max_extra_s": 3}
+        with s4.use_13d_rules(True):
+            lays = sf.ec.layouts()
+            actor, man = s4.load_mark(GNN_DIR)
+            specs = {x: s4.phase_spec_of(x) for x in sf.ec.TLS}
+            graph = s4.build_road_graph(sf.ec._sumo_net(), lays, active_tls=tuple(sf.ec.TLS),
+                                        max_neighbors=s4.MAX_NEIGHBORS)
+        make_chooser = s4.GreedyPolicy(man["arch"], actor, extra["sigs_registry"], lays, graph, specs).chooser
+    elif a.policy == "ai":
         import eq12_ppo as ppo
 
         weights = ppo.load_mark(M2_DIR)
@@ -155,8 +174,9 @@ def main() -> int:
     job = {"name": f"demo_{a.policy}_{os.getpid()}","date": a.date, "hour": a.hour, "seed": a.seed, "policy": a.policy,
            "work": str(CACHE / "work"), "until": until}
     try:
-        r = sf.run_window_fast(job, make_chooser, backend="traci", rules_13d_v2=False,
-                               handover_cache_dir=CACHE / "snapshots")
+        with rules:
+            r = sf.run_window_fast(job, make_chooser, backend="traci", rules_13d_v2=False,
+                                   handover_cache_dir=CACHE / "snapshots", **extra)
     except Exception as e:  # noqa: BLE001
         if type(e).__name__ != "FatalTraCIError":
             raise

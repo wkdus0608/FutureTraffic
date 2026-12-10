@@ -540,3 +540,9 @@
 
 - `.venv/bin/python src/demo_gui.py both` — 왼쪽 고정신호, 오른쪽 공유 PPO 창을 화면 절반씩 띄운다.
 - 실제 `sumo-gui` 창 2개가 720x820 크기로 좌우에 열린 것을 `xwininfo`로 확인. 시연 기능이며 성능 근거 아님.
+
+## 410. 2026-12-10 [사용자: GNN 최고 모델 및 3창 시연 요청 / Claude] 시연에 GNN 챔피언 추가 (성능 근거 아님)
+
+- `demo_gui.py gnn`: 2단계 12곳 GNN 챔피언 `gnn_scratch12_stab_250_s44/e250` + 13일 규칙(`ft2_rules_13d_v1`) + 보행안전 쉴드 3초. 가중치는 Drive에서 `results/models/ft2_gnn_champion_s44/`(Git 비추적)로 복사.
+- `demo_gui.py all`: 고정신호 | 공유 PPO(M2) | GNN 챔피언 세 창을 나란히 띄운다. 창 3개(각 480x820)가 열린 것을 `xwininfo`로 확인.
+- 모델 선택 근거는 기존 §403 봉인 4일 결과. FT3 Stage 2-A(`dev_eval`, 1시드) 최저 71.29초(A1)는 챔피언을 대체할 근거가 아니다.
