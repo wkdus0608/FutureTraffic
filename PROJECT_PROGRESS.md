@@ -599,3 +599,14 @@
   3. **이웃 현시 방향성 메시지 효과 (`A4 vs A3`)**: `screen` **`+0.48s [+0.09, +0.86]` (30/46 승, 유의)** · `dev_eval` `+0.29s [-0.08, +0.67]`, 두 분할 모두 **교차로 충돌 `2 → 0건`**, 학습 시간 `2.39h → 1.82h` 단축, PopArt 가치 설명분산 **`0.9916`** 달성.
   4. **협조 보상 `coop_alpha` 단조 악화 (`A4 71.52s > A5(0.25) 71.86s > A5+(0.50) 72.04s`, `A5+ vs A4 = -0.57s [-0.86, -0.28]` 유의)**: 이웃 `ZoneCost` 스칼라 혼합이 로컬 신용 할당(credit assignment) 분산을 키워 수렴을 저해함 → Stage 2-B/3에서는 `coop_alpha=0.0` 유지 결정.
   5. **`A4(Directional-GNN + 하류)` vs `A1(Attention, 무하류)` 박빙(`dev_eval` `-0.21s [-0.55, +0.13]`, `A4` 24/46 승)**: `dev_eval` 최중첨두(`20220928 08h +1.8s`, `18h +1.7s`, `19h +1.2s`, `08-13 19h +1.6s`) 및 `screen` 첨두(9/12 승)에서는 `A4`가 우세하고 충돌도 0건이나, 비첨두에서 `A1`이 소폭 앞섬. 이에 따라 2×2 요인 설계의 마지막 빈 칸인 **`A4_nods(Directional-GNN, 무하류)`**와 **`A1`·`A4`의 3-Seed(`s42~44`) 통계 확정 + `dev_stress`(`sensor_drop20`/`demand_plus25`) 대조**를 Stage 2-B로 진행하는 것이 가장 논리적인 다음 단계로 도출됨.
+
+## 414. 2026-12-11 [사용자: Stage 2-B 3-Seed 결승전 + 2×2 스트레스 대조 진행 승인 / Antigravity] FT3 Stage 2-B 비교기·테스트·Colab 노트북 3종 구현 및 Google Drive 업로드
+
+- **설계 근거**: Stage 2-A에서 입증된 두 선두 후보(`A1: Attention 무하류 71.29s`, `A4: Directional-GNN +하류 71.52s`)와 2×2 절제의 마지막 빈 칸(**`A4_nods: Directional-GNN 무하류`**)을 동일 조건(`coop_alpha=0.0`, PopArt, 완전 13일 규칙 v2, `tail_weight=0.25`)으로 **3-Seed(`s42, s43, s44`)** 확정하고, `dev_stress` 3종(**`sensor_drop20` · `detector_blackout(25% 지속 먹통)` · `demand_plus25`**)까지 동시 대조해 Stage 3 투입 아키텍처를 추측 없이 확정함.
+- **구현 및 검증**:
+  - `src/ft3/stage2b_compare.py`: `ft3_stage2a/`의 기존 `s42` 정상 결과와 `ft3_stage2b/`의 신규 시드·스트레스 결과를 무중복 통합해 3-Seed `mean ± SD`, 첨두/비첨두 분해, 95% 짝지음 CI(`stage2b_3seed_summary.{json,md}`)를 원자적으로 산출.
+  - `src/ft3/make_stage2b_notebooks.py`: 3개 병렬 Colab Pro+ [CPU + 높은 RAM] 전용 무수정 노트북 생성·AST 검증·Drive(`내 드라이브/FutureTraffic/`, 결과 폴더 `ft3_stage2b/`) 업로드 완료:
+    1. `FT3_Stage2B_1_A1_3Seed.ipynb`: `A1_attn_nods` `s43·s44` 학습·평가 + `s42~44` 스트레스 3종 (~5.0~5.5h, 공정한 12곳 안정화 Attention 대조군 확정)
+    2. `FT3_Stage2B_2_A4_3Seed.ipynb`: `A4_dir_gnn` `s43·s44` 학습·평가 + `s42~44` 스트레스 3종 (~5.5~6.3h)
+    3. `FT3_Stage2B_3_A4nods_3Seed.ipynb`: `A4_dir_gnn_nods` `s42·s43·s44` 3-Seed 전체 학습·평가 + 스트레스 3종 (~7.5~8.5h, 순수 방향성 GNN 통신 2×2 절제 완성)
+  - `tests/test_ft3_stage2b.py`: `dir_gnn --no-downstream`의 자기/이웃 하류 슬라이스 0화·방향성 민감도 보존 검증 및 `stage2b_compare` 3-Seed/스트레스 집계 검증 추가. *(결론 범위: AI Hub 수요 기반 SUMO 시뮬레이션 한정)*
